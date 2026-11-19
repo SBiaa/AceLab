@@ -56,3 +56,19 @@ export function parseBRLToCentavos(input: string): number | null {
 export function centavosParaInput(centavos: number): string {
   return (centavos / 100).toFixed(2).replace(".", ",");
 }
+
+/** "?mes=2026-11" -> "2026-11-01". Qualquer valor inválido cai no mês atual. */
+export function competenciaDoParam(mes: string | undefined | null): string {
+  return mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) ? `${mes}-01` : competenciaDe(hojeISO());
+}
+
+/** Soma `n` meses a uma competência. */
+export function somarMeses(competencia: string, n: number): string {
+  const [y, m] = competencia.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10);
+}
+
+/** 12345 -> "12.345" */
+export function formatNumero(n: number): string {
+  return new Intl.NumberFormat("pt-BR").format(n);
+}

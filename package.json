@@ -16,6 +16,7 @@
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
     "@neondatabase/serverless": "^1.1.0",
+    "@vercel/blob": "^2.9.0",
     "canvas-confetti": "^1.9.4",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^13.1.1",

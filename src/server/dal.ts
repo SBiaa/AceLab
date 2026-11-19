@@ -6,7 +6,7 @@
  * vinculado; admin enxerga tudo. Páginas e Server Actions NUNCA consultam tabelas
  * de empresa diretamente.
  */
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import type { Db } from "@/db";
 import {
   assinaturaExtras,
@@ -16,8 +16,10 @@ import {
   faturas,
   planoItens,
   planos,
+  posts,
   type Papel,
   type PlanoItemTipo,
+  type PostTipo,
 } from "@/db/schema";
 import { hojeISO } from "@/lib/format";
 
@@ -90,13 +92,47 @@ export type MeuPlano = {
   itens: ItemComUso[];
 };
 
-/**
- * Uso do mês por tipo. Na Fase 1 ainda não existem posts, então tudo é 0.
- * (Fase 2: contar `posts` publicados na competência, agrupados por tipo.)
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function usoDoMes(_db: Db, _empresaId: string, _competencia: string): Promise<Map<PlanoItemTipo, number>> {
-  return new Map();
+/** Qual item do plano cada tipo de post consome. */
+export function itemDoPost(tipo: PostTipo): PlanoItemTipo {
+  switch (tipo) {
+    case "feed":
+    case "carrossel":
+      return "post_feed";
+    case "story":
+      return "story";
+    case "reels":
+      return "reels";
+    case "video":
+      return "video_curto";
+  }
+}
+
+/** Primeiro dia do mês seguinte a uma competência (YYYY-MM-01). */
+export function proximoMes(competencia: string): string {
+  const [y, m] = competencia.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+}
+
+/** Uso do mês por item do plano: posts PUBLICADOS na competência, agrupados por tipo. */
+export async function usoDoMes(db: Db, empresaId: string, competencia: string): Promise<Map<PlanoItemTipo, number>> {
+  const rows = await db
+    .select({ tipo: posts.tipo, n: count() })
+    .from(posts)
+    .where(
+      and(
+        eq(posts.empresaId, empresaId),
+        eq(posts.status, "publicado"),
+        gte(posts.dataPublicada, competencia),
+        lt(posts.dataPublicada, proximoMes(competencia))
+      )
+    )
+    .groupBy(posts.tipo);
+  const m = new Map<PlanoItemTipo, number>();
+  for (const r of rows) {
+    const item = itemDoPost(r.tipo);
+    m.set(item, (m.get(item) ?? 0) + Number(r.n));
+  }
+  return m;
 }
 
 export async function getMeuPlano(db: Db, actor: Actor, empresaId: string, competencia: string): Promise<MeuPlano | null> {

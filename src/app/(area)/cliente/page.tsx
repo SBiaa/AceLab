@@ -3,8 +3,9 @@ import { auth } from "@/auth";
 import { getOrm } from "@/db";
 import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
 import { Card, EmptyState, FATURA_PILL, StatusPill } from "@/components/area/ui";
-import { competenciaDe, formatBRL, formatCompetencia, formatDate, hojeISO } from "@/lib/format";
+import { competenciaDe, formatBRL, formatCompetencia, formatDate, formatNumero, hojeISO } from "@/lib/format";
 import { getMeuPlano, listFaturasDaEmpresa, proximaFatura } from "@/server/dal";
+import { getResumoDoMes } from "@/server/dal-conteudo";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
 
 const STATUS_ASSINATURA = {
@@ -33,9 +34,10 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
 
   const db = getOrm();
   const competencia = competenciaDe(hojeISO());
-  const [plano, faturas] = await Promise.all([
+  const [plano, faturas, mes] = await Promise.all([
     getMeuPlano(db, actor, atual.id, competencia),
     listFaturasDaEmpresa(db, actor, atual.id),
+    getResumoDoMes(db, actor, atual.id, competencia),
   ]);
   const proxima = proximaFatura(faturas);
   const st = plano ? STATUS_ASSINATURA[plano.assinatura.status] : null;
@@ -93,7 +95,28 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
       <Card soft>
         <div className="a-stack">
           <h2>Este mês ({formatCompetencia(competencia)})</h2>
-          <EmptyState>Ainda não temos posts este mês — os primeiros saem em breve ✦</EmptyState>
+          {mes.resumo.totalPosts === 0 ? (
+            <EmptyState>Ainda não temos posts este mês — os primeiros saem em breve ✦</EmptyState>
+          ) : (
+            <>
+              <div className="a-grid c2">
+                <div>
+                  <span className="a-label">Posts publicados</span>
+                  <p className="a-big">{mes.resumo.totalPosts}</p>
+                </div>
+                <div>
+                  <span className="a-label">Pessoas alcançadas</span>
+                  <p className="a-big">{formatNumero(mes.resumo.totalAlcancado)}</p>
+                </div>
+              </div>
+              <p className="a-hint">
+                {mes.resumo.ultimaAtualizacao ? `Números atualizados em ${formatDate(mes.resumo.ultimaAtualizacao)}` : "Os números ainda estão sendo coletados."}
+              </p>
+              <Link href="/cliente/posts" className="a-btn ghost sm">
+                Ver as postagens
+              </Link>
+            </>
+          )}
         </div>
       </Card>
     </>

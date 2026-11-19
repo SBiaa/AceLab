@@ -13,6 +13,8 @@ export default async function ClienteLayout({ children }: { children: React.Reac
       nav={[
         { href: "/cliente", label: "Início" },
         { href: "/cliente/plano", label: "Meu plano" },
+        { href: "/cliente/posts", label: "Postagens" },
+        { href: "/cliente/campanhas", label: "Campanhas" },
         { href: "/cliente/financeiro", label: "Financeiro" },
       ]}
     >

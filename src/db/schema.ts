@@ -200,6 +200,112 @@ export const faturas = pgTable(
   (t) => [unique("faturas_assinatura_competencia_uq").on(t.assinaturaId, t.competencia)]
 );
 
+// ───────────── Fase 2: campanhas, posts e métricas ─────────────
+
+export const postTipoEnum = pgEnum("post_tipo", ["feed", "carrossel", "reels", "story", "video"]);
+export const plataformaEnum = pgEnum("plataforma", ["instagram", "facebook", "tiktok", "google"]);
+export const postStatusEnum = pgEnum("post_status", [
+  "rascunho",
+  "aguardando_aprovacao",
+  "ajuste_pedido",
+  "aprovado",
+  "agendado",
+  "publicado",
+]);
+export const campanhaStatusEnum = pgEnum("campanha_status", ["planejada", "ativa", "pausada", "encerrada"]);
+
+export const campanhas = pgTable("campanhas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  nome: text("nome").notNull(),
+  objetivo: text("objetivo"),
+  plataforma: plataformaEnum("plataforma").notNull().default("instagram"),
+  inicio: date("inicio", { mode: "string" }),
+  fim: date("fim", { mode: "string" }),
+  verbaCentavos: integer("verba_centavos"),
+  status: campanhaStatusEnum("status").notNull().default("ativa"),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Cada atualização semanal é um NOVO registro (histórico). A tela mostra o mais recente. */
+export const campanhaMetricas = pgTable("campanha_metricas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campanhaId: uuid("campanha_id")
+    .notNull()
+    .references(() => campanhas.id, { onDelete: "cascade" }),
+  coletadoEm: timestamp("coletado_em", { withTimezone: true }).notNull().defaultNow(),
+  investidoCentavos: integer("investido_centavos").notNull().default(0),
+  alcance: integer("alcance").notNull().default(0),
+  cliques: integer("cliques").notNull().default(0),
+  conversasWhatsapp: integer("conversas_whatsapp").notNull().default(0),
+  leads: integer("leads").notNull().default(0),
+  custoPorResultadoCentavos: integer("custo_por_resultado_centavos"),
+});
+
+export const posts = pgTable("posts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  campanhaId: uuid("campanha_id").references(() => campanhas.id, { onDelete: "set null" }),
+  tipo: postTipoEnum("tipo").notNull().default("feed"),
+  plataforma: plataformaEnum("plataforma").notNull().default("instagram"),
+  titulo: text("titulo"),
+  legenda: text("legenda"),
+  midiaUrl: text("midia_url"),
+  printUrl: text("print_url"),
+  dataPrevista: date("data_prevista", { mode: "string" }),
+  dataPublicada: date("data_publicada", { mode: "string" }),
+  link: text("link"),
+  status: postStatusEnum("status").notNull().default("rascunho"),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const postMetricas = pgTable("post_metricas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  postId: uuid("post_id")
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  coletadoEm: timestamp("coletado_em", { withTimezone: true }).notNull().defaultNow(),
+  alcance: integer("alcance").notNull().default(0),
+  visualizacoes: integer("visualizacoes").notNull().default(0),
+  curtidas: integer("curtidas").notNull().default(0),
+  comentarios: integer("comentarios").notNull().default(0),
+  salvamentos: integer("salvamentos").notNull().default(0),
+  compartilhamentos: integer("compartilhamentos").notNull().default(0),
+  visitasPerfil: integer("visitas_perfil").notNull().default(0),
+  cliquesLink: integer("cliques_link").notNull().default(0),
+  seguidoresGanhos: integer("seguidores_ganhos").notNull().default(0),
+});
+
+export const indicadoresMes = pgTable(
+  "indicadores_mes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    competencia: date("competencia", { mode: "string" }).notNull(),
+    seguidores: integer("seguidores"),
+    avaliacoesGoogle: integer("avaliacoes_google"),
+    notaGoogle: integer("nota_google_x10"), // nota x10 (4,7 => 47)
+    cliquesWhatsapp: integer("cliques_whatsapp"),
+    agendamentos: integer("agendamentos"),
+    observacao: text("observacao"),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("indicadores_empresa_competencia_uq").on(t.empresaId, t.competencia)]
+);
+
+export type Post = typeof posts.$inferSelect;
+export type PostTipo = (typeof postTipoEnum.enumValues)[number];
+export type PostMetrica = typeof postMetricas.$inferSelect;
+export type Campanha = typeof campanhas.$inferSelect;
+export type CampanhaMetrica = typeof campanhaMetricas.$inferSelect;
+export type IndicadoresMes = typeof indicadoresMes.$inferSelect;
+
 export type Usuario = typeof usuarios.$inferSelect;
 export type Empresa = typeof empresas.$inferSelect;
 export type Plano = typeof planos.$inferSelect;

@@ -8,10 +8,14 @@ import { and, eq } from "drizzle-orm";
 import { createDb } from "../src/db";
 import {
   assinaturas,
+  campanhaMetricas,
+  campanhas,
   empresaUsuarios,
   empresas,
   planoItens,
   planos,
+  postMetricas,
+  posts,
   usuarios,
   type PlanoItemTipo,
 } from "../src/db/schema";
@@ -115,6 +119,31 @@ async function main() {
     .where(and(eq(empresaUsuarios.empresaId, emp.id), eq(empresaUsuarios.usuarioId, u.id)))
     .limit(1);
   if (!vinculo) await db.insert(empresaUsuarios).values({ empresaId: emp.id, usuarioId: u.id });
+
+  // Fase 2: posts publicados (este mês e o anterior), métricas e uma campanha de exemplo
+  const [jaTemPost] = await db.select({ id: posts.id }).from(posts).where(eq(posts.empresaId, emp.id)).limit(1);
+  if (!jaTemPost) {
+    const hoje = new Date();
+    const ym = (d: Date) => d.toISOString().slice(0, 7);
+    const mesAtual = ym(hoje);
+    const mesPassado = ym(new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() - 1, 1)));
+    const [camp] = await db
+      .insert(campanhas)
+      .values({ empresaId: emp.id, nome: "Campanha de exemplo (teste)", objetivo: "Receber mais conversas no WhatsApp", inicio: mesAtual + "-01", verbaCentavos: 30000, status: "ativa" })
+      .returning();
+    await db.insert(campanhaMetricas).values({ campanhaId: camp.id, investidoCentavos: 8000, alcance: 5400, cliques: 210, conversasWhatsapp: 38 });
+    const exemplos: [string, "feed" | "carrossel" | "reels" | "story", string, number][] = [
+      ["Promoção de sábado (teste)", "feed", mesAtual + "-03", 820],
+      ["Bastidores da fornada (teste)", "reels", mesAtual + "-06", 2150],
+      ["Cardápio da semana (teste)", "carrossel", mesAtual + "-09", 640],
+      ["Post do mês passado (teste)", "feed", mesPassado + "-15", 900],
+    ];
+    for (const [titulo, tipo, data, alcance] of exemplos) {
+      const [po] = await db.insert(posts).values({ empresaId: emp.id, titulo, tipo, status: "publicado", dataPublicada: data, dataPrevista: data, legenda: "[DEFINIR] legenda de exemplo" }).returning();
+      await db.insert(postMetricas).values({ postId: po.id, alcance, visualizacoes: Math.round(alcance * 1.4), curtidas: Math.round(alcance * 0.06), salvamentos: Math.round(alcance * 0.02), compartilhamentos: Math.round(alcance * 0.01), visitasPerfil: Math.round(alcance * 0.03) });
+    }
+    console.log("Posts e campanha de exemplo criados.");
+  }
 
   console.log(`Seed pronto. Cliente de teste: ${emailTeste} (o link de acesso aparece no terminal do "npm run dev").`);
 }

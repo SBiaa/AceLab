@@ -3,8 +3,8 @@
 Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (link mágico por e-mail).
 
 - Site institucional: `/`, `/google`, `/comecar`, …
-- **Área do cliente:** `/cliente` (Início, Meu plano, Financeiro)
-- **Painel admin:** `/admin` (Resumo, Empresas, Planos, Faturas)
+- **Área do cliente:** `/cliente` (Início, Meu plano, Postagens, Campanhas, Financeiro)
+- **Painel admin:** `/admin` (Resumo, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Faturas)
 - Entrada sem senha: `/entrar` · Privacidade (LGPD): `/privacidade`
 
 > Este projeto usa Next.js 16 (`middleware` virou `proxy`). Antes de mexer em APIs do Next, leia `node_modules/next/dist/docs/`.
@@ -29,6 +29,7 @@ npm run dev
 | `RESEND_API_KEY`, `EMAIL_FROM` | Envio do link mágico. **Sem a chave, em dev o link aparece no terminal do `npm run dev`.** Em produção, sem a chave o login falha de propósito. |
 | `ADMIN_EMAIL`, `ADMIN_NOME` | Usados por `npm run admin:criar`. |
 | `PIX_CHAVE`, `PIX_NOME_RECEBEDOR`, `PIX_CIDADE` | Geram o “PIX copia e cola” das faturas. Se vazios, a fatura nasce sem PIX e você cola o código à mão (Editar fatura). |
+| `BLOB_READ_WRITE_TOKEN` | Upload de print/mídia dos posts (Vercel Blob). Sem ele, cole o link da imagem no campo de URL. Crie o Blob store no painel da Vercel (Storage) e copie o token. |
 | `NEXT_PUBLIC_WHATSAPP_ACE` | Número do botão “Quero adicionar” (só dígitos, com DDI). |
 | `AUTH_URL` | Normalmente **não definir** (usa o host da requisição). |
 
@@ -55,6 +56,13 @@ Depois entre em `/entrar` com esse e-mail e use o link que chegar. O comando tam
 
 Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma tela de “olhe seu e-mail”.
 
+## Rotina semanal (Fase 2)
+
+1. Cadastre os posts em **Posts** (print/mídia, legenda, datas, link, campanha) e marque **Publicado** com a data.
+2. Uma vez por semana abra **Rotina semanal**: todos os posts publicados do mês, de todos os clientes, com as métricas editáveis. Posts sem atualização há mais de 7 dias aparecem primeiro, com borda vermelha. Digite só o que mudou (ou marque “conferido”) e salve em lote. Cada salvamento cria um registro novo (histórico); o cliente vê o mais recente e a data (“Números atualizados em…”).
+3. Na mesma tela atualize as **campanhas ativas** (investido, alcance, cliques, conversas, contatos). Indicadores mensais (seguidores, avaliações Google etc.) ficam em **Indicadores**.
+4. O uso do plano (“Posts no feed: 9 de 12”) conta posts **publicados** no mês: post/carrossel → feed, story → stories, reels → reels, vídeo → vídeos curtos.
+
 ## Segurança (como o isolamento funciona)
 
 - Toda consulta de dados de empresa passa por `src/server/dal.ts` e recebe o usuário da sessão. Cliente só lê empresas às quais está vinculado; a checagem é no servidor, não na tela.
@@ -79,9 +87,10 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 - Remetente de e-mail e domínio verificado no Resend (`EMAIL_FROM`).
 - Chave PIX e dados do recebedor.
 - Divisão feed × stories dentro de “posts do mês” no plano No Mapa (hoje contado junto como `post_feed`).
+- Chave de upload (`BLOB_READ_WRITE_TOKEN`) e criação do Blob store na Vercel.
 - Condição especial real da empresa de teste (o seed usa texto de exemplo).
 
 ## Fases
 
-1. **Fundação + Meu plano + Financeiro** ← esta entrega
-2. Postagens, insights e campanhas · 3. Aprovação, metas e relatório · 4. Pedidos, arquivos e linha do tempo · 5. Área aberta (leads) · 6. Automação (API da Meta)
+1. Fundação + Meu plano + Financeiro (entregue)
+2. **Postagens, insights e campanhas** ← esta entrega · 3. Aprovação, metas e relatório · 4. Pedidos, arquivos e linha do tempo · 5. Área aberta (leads) · 6. Automação (API da Meta)
