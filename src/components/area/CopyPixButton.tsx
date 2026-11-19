@@ -1,0 +1,40 @@
+"use client";
+
+import { useState } from "react";
+
+export function CopyPixButton({ code }: { code: string }) {
+  const [state, setState] = useState<"idle" | "ok" | "err">("idle");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setState("ok");
+    } catch {
+      // Fallback para navegadores sem permissão de área de transferência
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        setState(document.execCommand("copy") ? "ok" : "err");
+      } catch {
+        setState("err");
+      }
+      ta.remove();
+    }
+    setTimeout(() => setState("idle"), 3000);
+  }
+
+  return (
+    <span>
+      <button type="button" className="a-btn sm" onClick={copy}>
+        {state === "ok" ? "PIX copiado ✓" : "Copiar PIX"}
+      </button>
+      <span aria-live="polite" className="a-hint" style={{ marginLeft: 8 }}>
+        {state === "err" ? "Não consegui copiar. Segure o código e copie." : ""}
+      </span>
+    </span>
+  );
+}

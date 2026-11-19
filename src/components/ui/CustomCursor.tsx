@@ -1,13 +1,23 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import "./cursor-global.css";
 import styles from "./CustomCursor.module.css";
 
 const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
 const TEXT_FIELDS = "input, textarea, select";
 
+const AREA_PATHS = ["/cliente", "/admin", "/entrar", "/privacidade"];
+
+/** Na área do cliente/admin o cursor do sistema é mantido (usabilidade em formulários e no celular). */
 export function CustomCursor() {
+  const pathname = usePathname();
+  if (AREA_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
+  return <CustomCursorInner />;
+}
+
+function CustomCursorInner() {
   const rootRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);

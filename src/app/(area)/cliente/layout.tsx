@@ -1,0 +1,22 @@
+import { AreaShell } from "@/components/area/AreaShell";
+import { auth } from "@/auth";
+import { requireCliente } from "@/server/session";
+
+export default async function ClienteLayout({ children }: { children: React.ReactNode }) {
+  await requireCliente();
+  const s = await auth();
+  const nome = s?.user?.name?.split(" ")[0] ?? s?.user?.email ?? "";
+  return (
+    <AreaShell
+      titulo="Área do cliente"
+      nome={nome}
+      nav={[
+        { href: "/cliente", label: "Início" },
+        { href: "/cliente/plano", label: "Meu plano" },
+        { href: "/cliente/financeiro", label: "Financeiro" },
+      ]}
+    >
+      {children}
+    </AreaShell>
+  );
+}

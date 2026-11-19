@@ -1,0 +1,125 @@
+/**
+ * Seed de desenvolvimento: 3 planos + 1 empresa de teste com assinatura em condição especial.
+ * Idempotente (pode rodar de novo). Use no branch "dev": npm run db:seed
+ * Nunca rode contra produção sem querer: o script recusa se DATABASE_URL_MAIN == DATABASE_URL.
+ */
+import { loadEnv } from "./_env";
+import { and, eq } from "drizzle-orm";
+import { createDb } from "../src/db";
+import {
+  assinaturas,
+  empresaUsuarios,
+  empresas,
+  planoItens,
+  planos,
+  usuarios,
+  type PlanoItemTipo,
+} from "../src/db/schema";
+
+type Item = { tipo: PlanoItemTipo; qtd: number | null; desc?: string };
+
+const base: Item[] = [
+  { tipo: "google_meu_negocio", qtd: null, desc: "Perfil organizado e atualizado" },
+  { tipo: "whatsapp_business", qtd: null, desc: "Catálogo e mensagens automáticas" },
+  { tipo: "identidade_visual", qtd: null, desc: "Identidade visual básica" },
+  { tipo: "relatorio", qtd: 1, desc: "Um relatório por mês" },
+];
+const emAlta: Item[] = [
+  ...base,
+  { tipo: "peca_extra", qtd: 1, desc: "1 peça gráfica extra por mês" },
+  { tipo: "video_curto", qtd: 4, desc: "Até 4 vídeos curtos editados" },
+  { tipo: "trafego_pago", qtd: null, desc: "Anúncios pagos gerenciados" },
+];
+
+const PLANOS: { nome: string; preco: number; descricao: string; ordem: number; itens: Item[] }[] = [
+  {
+    nome: "No Mapa",
+    preco: 50000,
+    ordem: 1,
+    descricao: "Sua presença organizada no Google, WhatsApp, Instagram e Facebook.",
+    // [DEFINIR] divisão exata entre feed e stories
+    itens: [...base, { tipo: "post_feed", qtd: 12, desc: "12 posts por mês (feed + stories)" }],
+  },
+  {
+    nome: "Em Alta",
+    preco: 90000,
+    ordem: 2,
+    descricao: "Tudo do No Mapa + mais conteúdo, vídeos e anúncios pagos.",
+    itens: [...emAlta, { tipo: "post_feed", qtd: 20, desc: "20 posts por mês (feed, stories e reels)" }],
+  },
+  {
+    nome: "No Topo",
+    preco: 150000,
+    ordem: 3,
+    descricao: "Tudo do Em Alta + site, identidade completa, impressos e reunião de estratégia.",
+    itens: [
+      ...emAlta.map((i) => (i.tipo === "video_curto" ? { ...i, qtd: 8, desc: "Até 8 vídeos curtos editados" } : i.tipo === "identidade_visual" ? { ...i, desc: "Identidade visual completa + manual" } : i)),
+      { tipo: "post_feed", qtd: 20, desc: "20 posts por mês (feed, stories e reels)" },
+      { tipo: "site", qtd: 1, desc: "Site ou landing page no 1º mês" },
+      { tipo: "impressos", qtd: null, desc: "Materiais impressos" },
+      { tipo: "reuniao", qtd: 1, desc: "Reunião mensal de estratégia" },
+    ],
+  },
+];
+
+async function main() {
+  loadEnv();
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL não configurada");
+  if (process.env.DATABASE_URL_MAIN && process.env.DATABASE_URL_MAIN === url) {
+    throw new Error("DATABASE_URL aponta para o branch main (produção). Use o branch dev.");
+  }
+  const db = createDb(url);
+
+  const ids: Record<string, string> = {};
+  for (const p of PLANOS) {
+    let [row] = await db.select().from(planos).where(eq(planos.nome, p.nome)).limit(1);
+    if (!row) {
+      [row] = await db
+        .insert(planos)
+        .values({ nome: p.nome, precoMensalCentavos: p.preco, descricao: p.descricao, ordem: p.ordem })
+        .returning();
+      await db.insert(planoItens).values(p.itens.map((i) => ({ planoId: row.id, tipo: i.tipo, quantidadeMes: i.qtd, descricao: i.desc })));
+      console.log(`Plano criado: ${p.nome}`);
+    }
+    ids[p.nome] = row.id;
+  }
+
+  // Empresa de teste
+  let [emp] = await db.select().from(empresas).where(eq(empresas.nome, "Padaria Exemplo (teste)")).limit(1);
+  if (!emp) {
+    [emp] = await db
+      .insert(empresas)
+      .values({ nome: "Padaria Exemplo (teste)", segmento: "Alimentação", instagram: "[DEFINIR]", whatsapp: "[DEFINIR]" })
+      .returning();
+    await db.insert(assinaturas).values({
+      empresaId: emp.id,
+      planoId: ids["Em Alta"],
+      valorAcordadoCentavos: 70000,
+      inicio: new Date().toISOString().slice(0, 7) + "-01",
+      diaVencimento: 10,
+      status: "ativa",
+      condicaoEspecial: "[DEFINIR] Ex.: valor promocional nos 3 primeiros meses (dado de teste)",
+    });
+    console.log("Empresa de teste criada.");
+  }
+
+  const emailTeste = "cliente.teste@exemplo.local";
+  let [u] = await db.select().from(usuarios).where(eq(usuarios.email, emailTeste)).limit(1);
+  if (!u) {
+    [u] = await db.insert(usuarios).values({ email: emailTeste, name: "Cliente Teste", papel: "cliente" }).returning();
+  }
+  const [vinculo] = await db
+    .select()
+    .from(empresaUsuarios)
+    .where(and(eq(empresaUsuarios.empresaId, emp.id), eq(empresaUsuarios.usuarioId, u.id)))
+    .limit(1);
+  if (!vinculo) await db.insert(empresaUsuarios).values({ empresaId: emp.id, usuarioId: u.id });
+
+  console.log(`Seed pronto. Cliente de teste: ${emailTeste} (o link de acesso aparece no terminal do "npm run dev").`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
