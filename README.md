@@ -3,8 +3,8 @@
 Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (link mágico por e-mail).
 
 - Site institucional: `/`, `/google`, `/comecar`, …
-- **Área do cliente:** `/cliente` (Início, Meu plano, Postagens, Campanhas, Financeiro)
-- **Painel admin:** `/admin` (Resumo, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Faturas)
+- **Área do cliente:** `/cliente` (Início, Aprovar posts, Postagens, Campanhas, Metas, Relatório, Meu plano, Financeiro)
+- **Painel admin:** `/admin` (Resumo, Aprovações, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Faturas)
 - Entrada sem senha: `/entrar` · Privacidade (LGPD): `/privacidade`
 
 > Este projeto usa Next.js 16 (`middleware` virou `proxy`). Antes de mexer em APIs do Next, leia `node_modules/next/dist/docs/`.
@@ -27,7 +27,7 @@ npm run dev
 | `TEST_DATABASE_URL` | Branch `test` do Neon, usado só por `npm test`. |
 | `AUTH_SECRET` | Segredo do Auth.js. Gere com `npx auth secret`. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Envio do link mágico. **Sem a chave, em dev o link aparece no terminal do `npm run dev`.** Em produção, sem a chave o login falha de propósito. |
-| `ADMIN_EMAIL`, `ADMIN_NOME` | Usados por `npm run admin:criar`. |
+| `ADMIN_EMAIL`, `ADMIN_NOME` | Usados por `npm run admin:criar`. `ADMIN_EMAIL` também recebe o aviso quando o cliente aprova ou pede ajuste (precisa de `RESEND_API_KEY`/`EMAIL_FROM`; sem isso o contador no painel já avisa). |
 | `PIX_CHAVE`, `PIX_NOME_RECEBEDOR`, `PIX_CIDADE` | Geram o “PIX copia e cola” das faturas. Se vazios, a fatura nasce sem PIX e você cola o código à mão (Editar fatura). |
 | `BLOB_READ_WRITE_TOKEN` | Upload de print/mídia dos posts (Vercel Blob). Sem ele, cole o link da imagem no campo de URL. Crie o Blob store no painel da Vercel (Storage) e copie o token. |
 | `NEXT_PUBLIC_WHATSAPP_ACE` | Número do botão “Quero adicionar” (só dígitos, com DDI). |
@@ -63,6 +63,13 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 3. Na mesma tela atualize as **campanhas ativas** (investido, alcance, cliques, conversas, contatos). Indicadores mensais (seguidores, avaliações Google etc.) ficam em **Indicadores**.
 4. O uso do plano (“Posts no feed: 9 de 12”) conta posts **publicados** no mês: post/carrossel → feed, story → stories, reels → reels, vídeo → vídeos curtos.
 
+## Aprovação, metas e relatório (Fase 3)
+
+- **Aprovação:** cadastre o post em **Posts** com status “Aguardando aprovação”. O cliente vê a lista por semana em **Aprovar posts** e escolhe *Aprovar* ou *Pedir ajuste* (com texto). Isso registra quem e quando (`post_comentarios`, nunca apagado). Você é avisado pelo contador “Aprovações (n)” no menu e, se configurado, por e-mail. Em **Aprovações**: *ajuste pedido* → corrija e **Reenviar para aprovação**; *aprovado* → **Marcar como agendado** (e depois publique em Posts, com a data).
+- **Metas:** em **Metas** (admin) defina poucos alvos por empresa/mês (seguidores, avaliações no Google, cliques no WhatsApp, agendamentos, alcance dos posts). O realizado vem de **Indicadores** e do alcance dos posts. O cliente vê barra e uma frase (“Faltam 6 avaliações no Google pra bater a meta”).
+- **Relatório mensal:** `/cliente/relatorio?mes=AAAA-MM` junta posts, uso do plano, campanhas, metas e indicadores. Botões: **Imprimir / salvar em PDF** e **Mandar o link no WhatsApp** (o cliente entra com o link mágico). Como admin, o comentário livre (“Um recado da Ace”) aparece para você editar na própria página.
+- No plano, só os itens que saem dos posts (feed, stories, reels, vídeos curtos) têm barra de progresso; os demais (relatório, reunião, peça extra…) aparecem como “Incluso”.
+
 ## Segurança (como o isolamento funciona)
 
 - Toda consulta de dados de empresa passa por `src/server/dal.ts` e recebe o usuário da sessão. Cliente só lê empresas às quais está vinculado; a checagem é no servidor, não na tela.
@@ -93,4 +100,4 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 ## Fases
 
 1. Fundação + Meu plano + Financeiro (entregue)
-2. **Postagens, insights e campanhas** ← esta entrega · 3. Aprovação, metas e relatório · 4. Pedidos, arquivos e linha do tempo · 5. Área aberta (leads) · 6. Automação (API da Meta)
+2. Postagens, insights e campanhas (entregue) · 3. **Aprovação, metas e relatório** ← esta entrega · 4. Pedidos, arquivos e linha do tempo · 5. Área aberta (leads) · 6. Automação (API da Meta)

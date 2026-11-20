@@ -6,6 +6,7 @@ import { Card, EmptyState, FATURA_PILL, StatusPill } from "@/components/area/ui"
 import { competenciaDe, formatBRL, formatCompetencia, formatDate, formatNumero, hojeISO } from "@/lib/format";
 import { getMeuPlano, listFaturasDaEmpresa, proximaFatura } from "@/server/dal";
 import { getResumoDoMes } from "@/server/dal-conteudo";
+import { listPostsParaAprovar } from "@/server/dal-aprovacao";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
 
 const STATUS_ASSINATURA = {
@@ -34,10 +35,11 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
 
   const db = getOrm();
   const competencia = competenciaDe(hojeISO());
-  const [plano, faturas, mes] = await Promise.all([
+  const [plano, faturas, mes, paraAprovar] = await Promise.all([
     getMeuPlano(db, actor, atual.id, competencia),
     listFaturasDaEmpresa(db, actor, atual.id),
     getResumoDoMes(db, actor, atual.id, competencia),
+    listPostsParaAprovar(db, actor, atual.id),
   ]);
   const proxima = proximaFatura(faturas);
   const st = plano ? STATUS_ASSINATURA[plano.assinatura.status] : null;
@@ -49,6 +51,22 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
         <p className="a-muted">{atual.nome}</p>
         <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente" />
       </div>
+
+      {paraAprovar.length > 0 && (
+        <Card soft>
+          <div className="a-row">
+            <div>
+              <h2>
+                {paraAprovar.length === 1 ? "1 post esperando o seu ok" : `${paraAprovar.length} posts esperando o seu ok`}
+              </h2>
+              <p className="a-muted">Nada vai ao ar sem a sua aprovação.</p>
+            </div>
+            <Link href={`/cliente/aprovacao${lista.length > 1 ? `?empresa=${atual.id}` : ""}`} className="a-btn accent">
+              Ver e aprovar
+            </Link>
+          </div>
+        </Card>
+      )}
 
       <div className="a-grid c2">
         <Card>

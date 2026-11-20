@@ -15,6 +15,13 @@
       "when": 1795132311982,
       "tag": "0001_posts_campanhas_indicadores",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795132819264,
+      "tag": "0002_aprovacao_metas_relatorio",
+      "breakpoints": true
     }
   ]
 }

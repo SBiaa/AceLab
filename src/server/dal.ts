@@ -82,6 +82,8 @@ export type ItemComUso = {
   /** null = sem limite / não contável */
   quantidade: number | null;
   usado: number;
+  /** true = o uso é contado automaticamente (posts publicados); false = só "incluso", sem barra de progresso */
+  acompanhado: boolean;
   extra: boolean;
 };
 
@@ -91,6 +93,9 @@ export type MeuPlano = {
   plano: { id: string; nome: string; descricao: string | null } | null;
   itens: ItemComUso[];
 };
+
+/** Itens do plano cujo uso sai dos posts publicados (os demais, como relatório e reunião, não têm contagem). */
+export const TIPOS_DE_POST: ReadonlySet<PlanoItemTipo> = new Set<PlanoItemTipo>(["post_feed", "story", "reels", "video_curto"]);
 
 /** Qual item do plano cada tipo de post consome. */
 export function itemDoPost(tipo: PostTipo): PlanoItemTipo {
@@ -149,8 +154,8 @@ export async function getMeuPlano(db: Db, actor: Actor, empresaId: string, compe
   ]);
 
   const itens: ItemComUso[] = [
-    ...base.map((i) => ({ tipo: i.tipo, descricao: i.descricao, quantidade: i.quantidadeMes, usado: uso.get(i.tipo) ?? 0, extra: false })),
-    ...extras.map((x) => ({ tipo: x.tipo, descricao: x.descricao, quantidade: x.quantidade, usado: 0, extra: true })),
+    ...base.map((i) => ({ tipo: i.tipo, descricao: i.descricao, quantidade: i.quantidadeMes, usado: uso.get(i.tipo) ?? 0, extra: false, acompanhado: TIPOS_DE_POST.has(i.tipo) })),
+    ...extras.map((x) => ({ tipo: x.tipo, descricao: x.descricao, quantidade: x.quantidade, usado: uso.get(x.tipo) ?? 0, extra: true, acompanhado: TIPOS_DE_POST.has(x.tipo) })),
   ];
   return { empresaId, assinatura, plano, itens };
 }

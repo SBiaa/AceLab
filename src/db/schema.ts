@@ -304,6 +304,61 @@ export type PostTipo = (typeof postTipoEnum.enumValues)[number];
 export type PostMetrica = typeof postMetricas.$inferSelect;
 export type Campanha = typeof campanhas.$inferSelect;
 export type CampanhaMetrica = typeof campanhaMetricas.$inferSelect;
+// ───────────── Fase 3: aprovação, metas e relatório ─────────────
+
+export const comentarioAcaoEnum = pgEnum("comentario_acao", ["aprovou", "pediu_ajuste", "comentou"]);
+export const metaIndicadorEnum = pgEnum("meta_indicador", [
+  "seguidores",
+  "avaliacoes_google",
+  "cliques_whatsapp",
+  "agendamentos",
+  "alcance",
+]);
+
+/** Quem aprovou / pediu ajuste e quando (nunca é apagado: trilha de auditoria). */
+export const postComentarios = pgTable("post_comentarios", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  postId: uuid("post_id")
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  usuarioId: uuid("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
+  texto: text("texto"),
+  acao: comentarioAcaoEnum("acao").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const metas = pgTable(
+  "metas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    competencia: date("competencia", { mode: "string" }).notNull(),
+    indicador: metaIndicadorEnum("indicador").notNull(),
+    alvo: integer("alvo").notNull(),
+  },
+  (t) => [unique("metas_empresa_competencia_indicador_uq").on(t.empresaId, t.competencia, t.indicador)]
+);
+
+/** Comentário livre da Bia no relatório mensal. */
+export const relatorios = pgTable(
+  "relatorios",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    empresaId: uuid("empresa_id")
+      .notNull()
+      .references(() => empresas.id, { onDelete: "cascade" }),
+    competencia: date("competencia", { mode: "string" }).notNull(),
+    comentario: text("comentario"),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("relatorios_empresa_competencia_uq").on(t.empresaId, t.competencia)]
+);
+
+export type PostComentario = typeof postComentarios.$inferSelect;
+export type Meta = typeof metas.$inferSelect;
+export type MetaIndicador = (typeof metaIndicadorEnum.enumValues)[number];
 export type IndicadoresMes = typeof indicadoresMes.$inferSelect;
 
 export type Usuario = typeof usuarios.$inferSelect;

@@ -12,9 +12,12 @@ export default async function ClienteLayout({ children }: { children: React.Reac
       nome={nome}
       nav={[
         { href: "/cliente", label: "Início" },
-        { href: "/cliente/plano", label: "Meu plano" },
+        { href: "/cliente/aprovacao", label: "Aprovar posts" },
         { href: "/cliente/posts", label: "Postagens" },
         { href: "/cliente/campanhas", label: "Campanhas" },
+        { href: "/cliente/metas", label: "Metas" },
+        { href: "/cliente/relatorio", label: "Relatório" },
+        { href: "/cliente/plano", label: "Meu plano" },
         { href: "/cliente/financeiro", label: "Financeiro" },
       ]}
     >

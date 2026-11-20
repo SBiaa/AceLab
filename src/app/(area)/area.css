@@ -92,3 +92,12 @@
 details.a-det > summary { cursor: pointer; font-weight: 600; color: var(--a-plum); min-height: 40px; display: flex; align-items: center; }
 .a-btn.ondark { background: transparent; color: #fff !important; border-color: #fff; }
 .a-cap::first-letter { text-transform: uppercase; }
+
+@media print {
+  .area { background: #fff; }
+  .a-top, .no-print, .a-nav { display: none !important; }
+  .a-main { padding: 0; max-width: none; }
+  .a-card { break-inside: avoid; box-shadow: none; }
+  .a-card.soft { background: #f3ecf8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .a-bar > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

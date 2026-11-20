@@ -42,8 +42,8 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
     <li key={key} className="a-item" style={{ display: "block" }}>
       <div className="a-row">
         <strong>{TIPO_LABEL[i.tipo]}</strong>
-        {i.quantidade === null ? (
-          <StatusPill tone="ok">Incluso</StatusPill>
+        {i.quantidade === null || !i.acompanhado ? (
+          <StatusPill tone="ok">{i.quantidade !== null && i.quantidade > 1 ? `Incluso · ${i.quantidade} por mês` : "Incluso"}</StatusPill>
         ) : (
           <span>
             {i.usado} de {i.quantidade}
@@ -51,7 +51,7 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
         )}
       </div>
       {i.descricao && <p className="a-hint">{i.descricao}</p>}
-      {i.quantidade !== null && (
+      {i.quantidade !== null && i.acompanhado && (
         <div style={{ marginTop: 8 }}>
           <ProgressBar value={i.usado} max={i.quantidade} label={`${TIPO_LABEL[i.tipo]}: ${i.usado} de ${i.quantidade}`} />
         </div>

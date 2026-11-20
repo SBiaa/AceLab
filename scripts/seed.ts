@@ -12,6 +12,8 @@ import {
   campanhas,
   empresaUsuarios,
   empresas,
+  indicadoresMes,
+  metas,
   planoItens,
   planos,
   postMetricas,
@@ -143,6 +145,35 @@ async function main() {
       await db.insert(postMetricas).values({ postId: po.id, alcance, visualizacoes: Math.round(alcance * 1.4), curtidas: Math.round(alcance * 0.06), salvamentos: Math.round(alcance * 0.02), compartilhamentos: Math.round(alcance * 0.01), visitasPerfil: Math.round(alcance * 0.03) });
     }
     console.log("Posts e campanha de exemplo criados.");
+  }
+
+  // Fase 3: posts aguardando aprovação, metas e indicadores do mês atual
+  const [jaTemAprov] = await db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(and(eq(posts.empresaId, emp.id), eq(posts.status, "aguardando_aprovacao")))
+    .limit(1);
+  if (!jaTemAprov) {
+    const base = new Date();
+    const dia = (n: number) => new Date(base.getTime() + n * 86400000).toISOString().slice(0, 10);
+    await db.insert(posts).values([
+      { empresaId: emp.id, titulo: "Oferta de fim de semana (teste)", tipo: "feed", status: "aguardando_aprovacao", dataPrevista: dia(2), legenda: "[DEFINIR] legenda de exemplo" },
+      { empresaId: emp.id, titulo: "Story do cardápio (teste)", tipo: "story", status: "aguardando_aprovacao", dataPrevista: dia(9), legenda: "[DEFINIR] legenda de exemplo" },
+    ]);
+    const mesCompetencia = base.toISOString().slice(0, 7) + "-01";
+    await db
+      .insert(indicadoresMes)
+      .values({ empresaId: emp.id, competencia: mesCompetencia, seguidores: 1240, avaliacoesGoogle: 14, notaGoogle: 47, cliquesWhatsapp: 86, agendamentos: 9 })
+      .onConflictDoNothing();
+    await db
+      .insert(metas)
+      .values([
+        { empresaId: emp.id, competencia: mesCompetencia, indicador: "avaliacoes_google", alvo: 20 },
+        { empresaId: emp.id, competencia: mesCompetencia, indicador: "seguidores", alvo: 1300 },
+        { empresaId: emp.id, competencia: mesCompetencia, indicador: "alcance", alvo: 5000 },
+      ])
+      .onConflictDoNothing();
+    console.log("Aprovação, indicadores e metas de exemplo criados.");
   }
 
   console.log(`Seed pronto. Cliente de teste: ${emailTeste} (o link de acesso aparece no terminal do "npm run dev").`);
