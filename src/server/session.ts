@@ -23,10 +23,10 @@ export async function requireAdmin(): Promise<Actor> {
   return actor;
 }
 
-/** Cliente (ou admin visualizando). Lead cai de volta na tela de entrada. */
+/** Cliente (ou admin visualizando). Lead vai para a área grátis. */
 export async function requireCliente(): Promise<Actor> {
   const actor = await requireUser();
-  if (actor.papel === "lead") redirect("/entrar");
+  if (actor.papel === "lead") redirect("/lead");
   return actor;
 }
 

@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { pedirLink, type LoginState } from "./actions";
 
 export function LoginForm({ voltar }: { voltar: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(pedirLink, {});
+  function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => action(fd));
+  }
   return (
-    <form action={action} className="a-form">
+    <form onSubmit={enviar} className="a-form">
       <input type="hidden" name="voltar" value={voltar} />
       <label className="a-field">
         Seu e-mail

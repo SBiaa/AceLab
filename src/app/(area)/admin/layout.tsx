@@ -3,11 +3,12 @@ import { auth } from "@/auth";
 import { getOrm } from "@/db";
 import { contarAvisosAdmin } from "@/server/dal-aprovacao";
 import { contarPedidosSemResposta } from "@/server/dal-fase4";
+import { contarLeadsNovos } from "@/server/dal-leads";
 import { requireAdmin } from "@/server/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const actor = await requireAdmin();
-  const [s, avisos, pedidosAbertos] = await Promise.all([auth(), contarAvisosAdmin(getOrm(), actor), contarPedidosSemResposta(getOrm(), actor)]);
+  const [s, avisos, pedidosAbertos, leadsNovos] = await Promise.all([auth(), contarAvisosAdmin(getOrm(), actor), contarPedidosSemResposta(getOrm(), actor), contarLeadsNovos(getOrm(), actor)]);
   return (
     <AreaShell
       titulo="Painel admin"
@@ -16,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin", label: "Resumo" },
         { href: "/admin/aprovacoes", label: avisos.total > 0 ? `Aprovações (${avisos.total})` : "Aprovações" },
         { href: "/admin/pedidos", label: pedidosAbertos > 0 ? `Pedidos (${pedidosAbertos})` : "Pedidos" },
+        { href: "/admin/leads", label: leadsNovos > 0 ? `Leads (${leadsNovos})` : "Leads" },
         { href: "/admin/empresas", label: "Empresas" },
         { href: "/admin/planos", label: "Planos" },
         { href: "/admin/posts", label: "Posts" },

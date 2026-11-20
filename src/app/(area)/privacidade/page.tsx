@@ -23,6 +23,12 @@ export default function PrivacidadePage() {
           <li>
             <strong>Do formulário de briefing do site:</strong> as respostas que você preenche para a gente entender seu negócio.
           </li>
+          <li>
+            <strong>Das ferramentas grátis (Raio-X e Kit de avaliações):</strong> nome, e-mail e WhatsApp do cadastro; nome, segmento, Instagram, link do Google e WhatsApp do seu negócio; as suas respostas do questionário e a nota calculada; e o link do Google usado no QR code. Também guardamos a data e a versão deste texto que você aceitou.
+          </li>
+          <li>
+            <strong>Para evitar abuso:</strong> um código irreversível (hash) do seu IP e do seu e-mail, usado só para limitar tentativas em excesso. Não guardamos o IP em si. A verificação “não sou um robô” é feita pela Cloudflare (Turnstile).
+          </li>
         </ul>
 
         <h2>Para que usamos</h2>
@@ -38,7 +44,7 @@ export default function PrivacidadePage() {
 
         <h2>Com quem compartilhamos</h2>
         <p>
-          Apenas com serviços necessários para o sistema funcionar: hospedagem (Vercel), banco de dados (Neon) e envio de e-mail (Resend).
+          Apenas com serviços necessários para o sistema funcionar: hospedagem (Vercel), banco de dados (Neon), envio de e-mail (Resend) e verificação anti-robô (Cloudflare).
           Cada empresa cliente só enxerga os próprios dados.
         </p>
 

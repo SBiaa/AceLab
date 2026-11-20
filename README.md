@@ -4,7 +4,8 @@ Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (link mágico por 
 
 - Site institucional: `/`, `/google`, `/comecar`, …
 - **Área do cliente:** `/cliente` (Início, Aprovar posts, Postagens, Campanhas, Metas, Relatório, Linha do tempo, Pedidos, Arquivos, Meu plano, Financeiro)
-- **Painel admin:** `/admin` (Resumo, Aprovações, Pedidos, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Arquivos, Entregas, Faturas)
+- **Área aberta:** `/raio-x` (público), `/entrar/cadastro` e `/lead` (Raio-X e Kit de avaliações)
+- **Painel admin:** `/admin` (Resumo, Aprovações, Pedidos, Leads, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Arquivos, Entregas, Faturas)
 - Entrada sem senha: `/entrar` · Privacidade (LGPD): `/privacidade`
 
 > Este projeto usa Next.js 16 (`middleware` virou `proxy`). Antes de mexer em APIs do Next, leia `node_modules/next/dist/docs/`.
@@ -76,6 +77,16 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 - **Arquivos da marca:** em **Arquivos** (admin) envie o arquivo (até 4 MB, precisa do `BLOB_READ_WRITE_TOKEN`) ou cole um link (Drive, Dropbox) e escolha a categoria (logo, manual, fontes, artes finais, contrato, outro). O cliente baixa em **Arquivos**. Atenção: arquivos enviados ao Blob ficam em URL pública, porém impossível de adivinhar; para material sigiloso use um link com acesso restrito.
 - **Linha do tempo** (“O que a Ace fez por você”): junta posts publicados, **Entregas** manuais (cadastradas em Entregas, no admin) e pedidos concluídos, do mais recente para o mais antigo, agrupados por mês.
 
+## Área aberta: leads, Raio-X e Kit de avaliações (Fase 5)
+
+- **Páginas públicas:** `/raio-x` (questionário de 12 perguntas, nota de 0 a 10 e 3 prioridades) e `/entrar/cadastro` (acesso grátis). Divulgue o link `/raio-x`.
+- **Fluxo:** a pessoa informa o negócio, responde e deixa nome, e-mail e WhatsApp (com aceite da privacidade). Vira **lead** e recebe um link por e-mail; o resultado só abre depois de clicar (isso confirma que o e-mail é real). Quem já está logado vê a nota direto.
+- **Área do lead (`/lead`):** Raio-X anteriores e o **Kit de avaliações Google**: cola o link do perfil e recebe um cartaz imprimível (com QR code) e o PNG do QR (`/lead/kit/<id>/qr`). Lead não acessa `/cliente` nem `/admin`.
+- **Admin → Leads:** lista com origem, nota do Raio-X, kits gerados, WhatsApp direto e status (*novo → contatado → virou cliente*), contador “Leads (n)” no menu e aviso por e-mail se configurado. **Virar cliente** escolhe a empresa, muda o papel para `cliente` e envia o convite: o **mesmo login** passa a ver a área do cliente. Os briefings do `/comecar` aparecem logo abaixo, só para leitura.
+- **Regras do Raio-X:** ficam em `src/lib/raio-x.ts` (perguntas, pesos e textos das prioridades), versão `v1`. **É um primeiro rascunho para você revisar.** Se mudar pesos ou perguntas, aumente `VERSAO_REGRAS`; cada Raio-X guarda a versão com que foi calculado. A nota diz “com base nas suas respostas” (não é auditoria).
+- **Anti-robô e abuso:** Cloudflare Turnstile + campo-isca + limite por IP e por e-mail (guardamos só hashes, tabela `limites_uso`). **Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` (widget grátis em dash.cloudflare.com → Turnstile) antes de publicar:** em produção, sem a chave secreta, o cadastro público fica bloqueado de propósito. Em dev, sem chave, passa direto.
+- **LGPD:** o aceite grava a data e a versão do texto (`leads.consentimento_*`); a página `/privacidade` descreve esses dados.
+
 ## Segurança (como o isolamento funciona)
 
 - Toda consulta de dados de empresa passa por `src/server/dal.ts` e recebe o usuário da sessão. Cliente só lê empresas às quais está vinculado; a checagem é no servidor, não na tela.
@@ -106,4 +117,4 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 ## Fases
 
 1. Fundação + Meu plano + Financeiro (entregue)
-2. Postagens, insights e campanhas (entregue) · 3. Aprovação, metas e relatório (entregue) · 4. **Pedidos, arquivos e linha do tempo** ← esta entrega · 5. Área aberta (leads) · 6. Automação (API da Meta)
+2. Postagens, insights e campanhas (entregue) · 3. Aprovação, metas e relatório (entregue) · 4. **Pedidos, arquivos e linha do tempo** (entregue) · 5. **Área aberta (leads)** ← esta entrega · 6. Automação (API da Meta)

@@ -404,6 +404,66 @@ export const entregas = pgTable("entregas", {
   criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ───────────── Fase 5: área aberta (leads) ─────────────
+
+export const leadOrigemEnum = pgEnum("lead_origem", ["cadastro", "raio_x", "kit_google"]);
+export const leadStatusEnum = pgEnum("lead_status", ["novo", "contatado", "virou_cliente"]);
+
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  usuarioId: uuid("usuario_id")
+    .notNull()
+    .unique()
+    .references(() => usuarios.id, { onDelete: "cascade" }),
+  origem: leadOrigemEnum("origem").notNull().default("cadastro"),
+  status: leadStatusEnum("status").notNull().default("novo"),
+  empresaId: uuid("empresa_id").references(() => empresas.id, { onDelete: "set null" }),
+  observacao: text("observacao"),
+  /** LGPD: quando e qual versão do texto de privacidade foi aceita */
+  consentimentoEm: timestamp("consentimento_em", { withTimezone: true }).notNull().defaultNow(),
+  consentimentoVersao: text("consentimento_versao").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  contatadoEm: timestamp("contatado_em", { withTimezone: true }),
+});
+
+export const raioX = pgTable("raio_x", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  usuarioId: uuid("usuario_id")
+    .notNull()
+    .references(() => usuarios.id, { onDelete: "cascade" }),
+  nomeNegocio: text("nome_negocio").notNull(),
+  segmento: text("segmento"),
+  instagram: text("instagram"),
+  googleUrl: text("google_url"),
+  whatsapp: text("whatsapp"),
+  respostas: jsonb("respostas").$type<Record<string, boolean>>().notNull(),
+  /** nota x10 (7,5 => 75) */
+  notaX10: integer("nota_x10").notNull(),
+  prioridades: jsonb("prioridades").$type<string[]>().notNull(),
+  versaoRegras: text("versao_regras").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const kitsGoogle = pgTable("kits_google", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  usuarioId: uuid("usuario_id")
+    .notNull()
+    .references(() => usuarios.id, { onDelete: "cascade" }),
+  nomeNegocio: text("nome_negocio").notNull(),
+  googleUrl: text("google_url").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Limite de uso das ações públicas. `chave` guarda só um hash (nunca IP ou e-mail em claro). */
+export const limitesUso = pgTable("limites_uso", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  chave: text("chave").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Lead = typeof leads.$inferSelect;
+export type RaioX = typeof raioX.$inferSelect;
+export type KitGoogle = typeof kitsGoogle.$inferSelect;
 export type Pedido = typeof pedidos.$inferSelect;
 export type Arquivo = typeof arquivos.$inferSelect;
 export type Entrega = typeof entregas.$inferSelect;

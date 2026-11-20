@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * (src/server/dal.ts) e em requireAdmin()/requireCliente().
  */
 export function proxy(req: NextRequest) {
+  if (req.nextUrl.pathname === "/raio-x/enviado") return NextResponse.next(); // página pública de "veja seu e-mail"
   const temSessao =
     req.cookies.has("authjs.session-token") || req.cookies.has("__Secure-authjs.session-token");
   if (!temSessao) {
@@ -16,4 +17,5 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/cliente/:path*", "/admin/:path*"] };
+// /raio-x (formulário) e /raio-x/enviado são públicos; o resultado (/raio-x/<id>) exige login.
+export const config = { matcher: ["/cliente/:path*", "/admin/:path*", "/lead/:path*", "/raio-x/:id"] };

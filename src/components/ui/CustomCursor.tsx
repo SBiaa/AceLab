@@ -8,7 +8,7 @@ import styles from "./CustomCursor.module.css";
 const INTERACTIVE = "a, button, [role='button'], summary, label, [data-cursor]";
 const TEXT_FIELDS = "input, textarea, select";
 
-const AREA_PATHS = ["/cliente", "/admin", "/entrar", "/privacidade"];
+const AREA_PATHS = ["/cliente", "/admin", "/entrar", "/privacidade", "/lead", "/raio-x"];
 
 /** Na área do cliente/admin o cursor do sistema é mantido (usabilidade em formulários e no celular). */
 export function CustomCursor() {

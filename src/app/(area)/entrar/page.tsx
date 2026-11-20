@@ -5,7 +5,7 @@ import { LoginForm } from "./LoginForm";
 
 export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ voltar?: string }> }) {
   const [{ voltar }, session] = await Promise.all([searchParams, auth()]);
-  if (session?.user) redirect(session.user.papel === "admin" ? "/admin" : "/cliente");
+  if (session?.user) redirect(session.user.papel === "admin" ? "/admin" : session.user.papel === "lead" ? "/lead" : "/cliente");
 
   return (
     <div className="a-login">
@@ -20,6 +20,9 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
         <LoginForm voltar={voltar ?? ""} />
         <p className="a-hint">
           Ao entrar, você concorda com a nossa <a href="/privacidade">política de privacidade</a>.
+        </p>
+        <p className="a-hint">
+          Ainda não é cliente? <a href="/entrar/cadastro">Crie seu acesso grátis</a> e faça o Raio-X do seu negócio.
         </p>
       </section>
     </div>
