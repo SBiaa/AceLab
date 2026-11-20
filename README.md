@@ -3,8 +3,8 @@
 Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (link mágico por e-mail).
 
 - Site institucional: `/`, `/google`, `/comecar`, …
-- **Área do cliente:** `/cliente` (Início, Aprovar posts, Postagens, Campanhas, Metas, Relatório, Meu plano, Financeiro)
-- **Painel admin:** `/admin` (Resumo, Aprovações, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Faturas)
+- **Área do cliente:** `/cliente` (Início, Aprovar posts, Postagens, Campanhas, Metas, Relatório, Linha do tempo, Pedidos, Arquivos, Meu plano, Financeiro)
+- **Painel admin:** `/admin` (Resumo, Aprovações, Pedidos, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Arquivos, Entregas, Faturas)
 - Entrada sem senha: `/entrar` · Privacidade (LGPD): `/privacidade`
 
 > Este projeto usa Next.js 16 (`middleware` virou `proxy`). Antes de mexer em APIs do Next, leia `node_modules/next/dist/docs/`.
@@ -70,6 +70,12 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 - **Relatório mensal:** `/cliente/relatorio?mes=AAAA-MM` junta posts, uso do plano, campanhas, metas e indicadores. Botões: **Imprimir / salvar em PDF** e **Mandar o link no WhatsApp** (o cliente entra com o link mágico). Como admin, o comentário livre (“Um recado da Ace”) aparece para você editar na própria página.
 - No plano, só os itens que saem dos posts (feed, stories, reels, vídeos curtos) têm barra de progresso; os demais (relatório, reunião, peça extra…) aparecem como “Incluso”.
 
+## Pedidos, arquivos e linha do tempo (Fase 4)
+
+- **Pedidos:** o cliente abre “Preciso de uma arte / Tenho uma dúvida / Outro” em **Pedidos** e vê o contador do compromisso (“Respondemos em até 24h — faltam 16h 30min”). Em **Pedidos** (admin) a fila é ordenada pelo prazo, com o contador “Pedidos (n)” no menu para quem ainda não foi respondido. Ao salvar uma resposta ou mudar o status (respondido, em andamento, concluído), o horário da primeira resposta fecha o contador; “concluído” grava a data de conclusão. Se configurado, você também recebe e-mail a cada pedido novo.
+- **Arquivos da marca:** em **Arquivos** (admin) envie o arquivo (até 4 MB, precisa do `BLOB_READ_WRITE_TOKEN`) ou cole um link (Drive, Dropbox) e escolha a categoria (logo, manual, fontes, artes finais, contrato, outro). O cliente baixa em **Arquivos**. Atenção: arquivos enviados ao Blob ficam em URL pública, porém impossível de adivinhar; para material sigiloso use um link com acesso restrito.
+- **Linha do tempo** (“O que a Ace fez por você”): junta posts publicados, **Entregas** manuais (cadastradas em Entregas, no admin) e pedidos concluídos, do mais recente para o mais antigo, agrupados por mês.
+
 ## Segurança (como o isolamento funciona)
 
 - Toda consulta de dados de empresa passa por `src/server/dal.ts` e recebe o usuário da sessão. Cliente só lê empresas às quais está vinculado; a checagem é no servidor, não na tela.
@@ -100,4 +106,4 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 ## Fases
 
 1. Fundação + Meu plano + Financeiro (entregue)
-2. Postagens, insights e campanhas (entregue) · 3. **Aprovação, metas e relatório** ← esta entrega · 4. Pedidos, arquivos e linha do tempo · 5. Área aberta (leads) · 6. Automação (API da Meta)
+2. Postagens, insights e campanhas (entregue) · 3. Aprovação, metas e relatório (entregue) · 4. **Pedidos, arquivos e linha do tempo** ← esta entrega · 5. Área aberta (leads) · 6. Automação (API da Meta)

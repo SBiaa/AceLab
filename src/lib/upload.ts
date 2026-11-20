@@ -20,3 +20,18 @@ export async function enviarArquivo(file: File, pasta: string): Promise<string> 
   const blob = await put(`${pasta}/${Date.now()}-${nome}`, file, { access: "public", addRandomSuffix: true });
   return blob.url;
 }
+
+const EXT_MARCA = ["png", "jpg", "jpeg", "webp", "gif", "svg", "pdf", "zip", "ttf", "otf", "woff", "woff2"];
+
+/** Arquivos da marca (logos, manual, fontes, artes finais). Mesmo limite de 4 MB; arquivos maiores: use um link. */
+export async function enviarArquivoDaMarca(file: File, empresaId: string): Promise<string> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    throw new UploadError("Upload indisponível: falta BLOB_READ_WRITE_TOKEN. Cole o link do arquivo no campo de URL.");
+  }
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (!EXT_MARCA.includes(ext)) throw new UploadError(`Formato não aceito (.${ext}). Use: ${EXT_MARCA.join(", ")}.`);
+  if (file.size > MAX_BYTES) throw new UploadError("Arquivo maior que 4 MB. Suba em outro lugar e cole o link.");
+  const nome = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+  const blob = await put(`marca/${empresaId}/${nome}`, file, { access: "public", addRandomSuffix: true });
+  return blob.url;
+}

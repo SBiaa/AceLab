@@ -17,6 +17,9 @@ export default async function ClienteLayout({ children }: { children: React.Reac
         { href: "/cliente/campanhas", label: "Campanhas" },
         { href: "/cliente/metas", label: "Metas" },
         { href: "/cliente/relatorio", label: "Relatório" },
+        { href: "/cliente/linha-do-tempo", label: "Linha do tempo" },
+        { href: "/cliente/pedidos", label: "Pedidos" },
+        { href: "/cliente/arquivos", label: "Arquivos" },
         { href: "/cliente/plano", label: "Meu plano" },
         { href: "/cliente/financeiro", label: "Financeiro" },
       ]}

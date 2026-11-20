@@ -7,7 +7,10 @@ import { loadEnv } from "./_env";
 import { and, eq } from "drizzle-orm";
 import { createDb } from "../src/db";
 import {
+  arquivos,
   assinaturas,
+  entregas,
+  pedidos,
   campanhaMetricas,
   campanhas,
   empresaUsuarios,
@@ -174,6 +177,29 @@ async function main() {
       ])
       .onConflictDoNothing();
     console.log("Aprovação, indicadores e metas de exemplo criados.");
+  }
+
+  // Fase 4: pedido, arquivos da marca e entregas de exemplo
+  const [jaTemPedido] = await db.select({ id: pedidos.id }).from(pedidos).where(eq(pedidos.empresaId, emp.id)).limit(1);
+  if (!jaTemPedido) {
+    await db.insert(pedidos).values([
+      { empresaId: emp.id, usuarioId: u.id, tipo: "arte", titulo: "Arte da promoção de sábado (teste)", descricao: "Preciso de um post com o preço novo do pão." },
+      {
+        empresaId: emp.id, usuarioId: u.id, tipo: "duvida", titulo: "Posso trocar o horário de funcionamento? (teste)",
+        status: "concluido", resposta: "Já atualizamos no Google e no Instagram ✦",
+        criadoEm: new Date(Date.now() - 3 * 86400000), respondidoEm: new Date(Date.now() - 3 * 86400000 + 2 * 3600000), concluidoEm: new Date(Date.now() - 2 * 86400000),
+      },
+    ]);
+    await db.insert(arquivos).values([
+      { empresaId: emp.id, categoria: "logo", nome: "Logo principal [DEFINIR]", url: "https://example.com/logo.png" },
+      { empresaId: emp.id, categoria: "manual", nome: "Manual da marca [DEFINIR]", url: "https://example.com/manual.pdf" },
+    ]);
+    const d = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    await db.insert(entregas).values([
+      { empresaId: emp.id, data: d(5), tipo: "Google", titulo: "Atualizamos seu Google Meu Negócio (teste)" },
+      { empresaId: emp.id, data: d(12), tipo: "Impressos", titulo: "Entregamos 500 panfletos (teste)" },
+    ]);
+    console.log("Pedidos, arquivos e entregas de exemplo criados.");
   }
 
   console.log(`Seed pronto. Cliente de teste: ${emailTeste} (o link de acesso aparece no terminal do "npm run dev").`);

@@ -356,6 +356,58 @@ export const relatorios = pgTable(
   (t) => [unique("relatorios_empresa_competencia_uq").on(t.empresaId, t.competencia)]
 );
 
+// ───────────── Fase 4: pedidos, arquivos e linha do tempo ─────────────
+
+export const pedidoTipoEnum = pgEnum("pedido_tipo", ["arte", "duvida", "outro"]);
+export const pedidoStatusEnum = pgEnum("pedido_status", ["aberto", "respondido", "em_andamento", "concluido"]);
+export const arquivoCategoriaEnum = pgEnum("arquivo_categoria", ["logo", "manual", "fonte", "arte_final", "contrato", "outro"]);
+
+/** Compromisso da Ace: responder em até 24h (o prazo é calculado a partir de `criadoEm`). */
+export const pedidos = pgTable("pedidos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  usuarioId: uuid("usuario_id").references(() => usuarios.id, { onDelete: "set null" }),
+  tipo: pedidoTipoEnum("tipo").notNull().default("outro"),
+  titulo: text("titulo").notNull(),
+  descricao: text("descricao"),
+  status: pedidoStatusEnum("status").notNull().default("aberto"),
+  resposta: text("resposta"),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  respondidoEm: timestamp("respondido_em", { withTimezone: true }),
+  concluidoEm: timestamp("concluido_em", { withTimezone: true }),
+});
+
+export const arquivos = pgTable("arquivos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  categoria: arquivoCategoriaEnum("categoria").notNull().default("outro"),
+  nome: text("nome").notNull(),
+  url: text("url").notNull(),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Entregas manuais da Ace ("atualizamos seu Google Meu Negócio", "entregamos 500 panfletos"). */
+export const entregas = pgTable("entregas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  data: date("data", { mode: "string" }).notNull(),
+  tipo: text("tipo"),
+  titulo: text("titulo").notNull(),
+  descricao: text("descricao"),
+  link: text("link"),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Pedido = typeof pedidos.$inferSelect;
+export type Arquivo = typeof arquivos.$inferSelect;
+export type Entrega = typeof entregas.$inferSelect;
+export type ArquivoCategoria = (typeof arquivoCategoriaEnum.enumValues)[number];
 export type PostComentario = typeof postComentarios.$inferSelect;
 export type Meta = typeof metas.$inferSelect;
 export type MetaIndicador = (typeof metaIndicadorEnum.enumValues)[number];
