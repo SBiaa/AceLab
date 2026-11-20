@@ -5,7 +5,7 @@ import { createDb } from "@/db";
 import { conexoesMeta, empresas, indicadoresMes, postMetricas, posts, usuarios } from "@/db/schema";
 import type { FetchFn } from "@/lib/meta";
 import { AcessoNegadoError, type Actor } from "./dal";
-import { conectarInstagram, desconectarInstagram, getConexao, sincronizarEmpresa } from "./dal-meta";
+import { conectarInstagram, desconectarInstagram, getConexao, sincronizarEmpresa, sincronizarTodas } from "./dal-meta";
 
 const url = process.env.TEST_DATABASE_URL;
 const suite = url ? describe : describe.skip;
@@ -101,6 +101,16 @@ suite("Instagram / Meta (banco)", () => {
     await expect(sincronizarEmpresa(db, admin, empId, { fetchFn: metaFalsa({ expirado: true }) })).rejects.toThrow(/expirado/);
     const c = await getConexao(db, admin, empId);
     expect(c?.status).toBe("erro");
+  });
+
+  it("coleta agendada: isola erro por empresa e pula conexões já com problema", async () => {
+    await conectarInstagram(db, admin, { empresaId: empId, igUserId: "17841400000", token: TOKEN }, metaFalsa());
+    const r1 = (await sincronizarTodas(db, { fetchFn: metaFalsa({ reach: 250 }) })).find((x) => x.empresaId === empId);
+    expect(r1).toMatchObject({ ok: true, atualizados: 1 });
+    const r2 = (await sincronizarTodas(db, { fetchFn: metaFalsa({ expirado: true }) })).find((x) => x.empresaId === empId);
+    expect(r2?.ok).toBe(false);
+    // já está com erro: a próxima rodada não tenta de novo até trocarem o token
+    expect((await sincronizarTodas(db, { fetchFn: metaFalsa() })).find((x) => x.empresaId === empId)).toBeUndefined();
   });
 
   it("desconectar apaga a conexão (e o token)", async () => {

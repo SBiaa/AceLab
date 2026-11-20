@@ -85,13 +85,38 @@ export async function sincronizarEmpresa(
   db: Db,
   actor: Actor,
   empresaId: string,
-  opts: { fetchFn?: FetchFn; agora?: Date; dias?: number } = {}
+  opts: OpcoesSync = {}
 ): Promise<ResultadoSync> {
   assertAdmin(actor);
-  const fetchFn = opts.fetchFn ?? fetch;
-  const agora = opts.agora ?? new Date();
   const [conexao] = await db.select().from(conexoesMeta).where(eq(conexoesMeta.empresaId, empresaId)).limit(1);
   if (!conexao) throw new Error("Esta empresa ainda não tem Instagram conectado.");
+  return sincronizarConexao(db, conexao, opts);
+}
+
+type OpcoesSync = { fetchFn?: FetchFn; agora?: Date; dias?: number };
+
+/**
+ * Usado pela rota agendada (autenticada por CRON_SECRET, sem usuário): sincroniza todas as conexões ativas,
+ * uma por vez. Uma empresa com erro não impede as outras. Conexões já marcadas com erro esperam um token novo.
+ */
+export async function sincronizarTodas(db: Db, opts: OpcoesSync = {}) {
+  const conexoes = await db.select().from(conexoesMeta).where(eq(conexoesMeta.status, "ativa"));
+  const saida: { empresaId: string; ok: boolean; atualizados?: number; erro?: string }[] = [];
+  for (const c of conexoes) {
+    try {
+      const r = await sincronizarConexao(db, c, opts);
+      saida.push({ empresaId: c.empresaId, ok: true, atualizados: r.atualizados });
+    } catch (e) {
+      saida.push({ empresaId: c.empresaId, ok: false, erro: e instanceof Error ? e.message : "erro" });
+    }
+  }
+  return saida;
+}
+
+async function sincronizarConexao(db: Db, conexao: ConexaoMeta, opts: OpcoesSync): Promise<ResultadoSync> {
+  const empresaId = conexao.empresaId;
+  const fetchFn = opts.fetchFn ?? fetch;
+  const agora = opts.agora ?? new Date();
 
   const resultado: ResultadoSync = { atualizados: 0, semMatch: 0, seguidores: null, avisos: [] };
   try {

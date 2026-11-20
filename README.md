@@ -94,7 +94,8 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 - **Sincronizar agora:** lista os posts dos últimos 45 dias da conta, casa com os posts **publicados** pelo **link** (campo Link do post; precisa ser o endereço `instagram.com/p/…` ou `/reel/…`) e grava um registro novo em `post_metricas` com `fonte = meta`. Se nada mudou desde a última coleta, não grava de novo. Atualiza também os seguidores do mês em Indicadores.
 - **O que a Meta não entrega por post** (ex.: cliques no link) herda o último valor manual da Rotina semanal. Posts sem link ou sem correspondência são contados como "sem correspondência".
 - Erro de token (expirado/sem permissão) marca a conexão como “Com problema” e mostra o motivo.
-- **Ainda não feito (próximas etapas):** coleta agendada (Vercel Cron), stories (números só ficam 24 h), botão “Conectar meu Instagram” para o cliente (OAuth, exige App Review), indicação de fonte (“automático”) na Rotina semanal, campanhas/anúncios.
+- **Coleta agendada:** `vercel.json` agenda `/api/cron/meta` todo dia às 09:00 UTC (06:00 em Brasília). A rota só responde com `Authorization: Bearer <CRON_SECRET>` (a Vercel envia isso sozinha quando a variável `CRON_SECRET` existe no projeto; sem ela, recusa tudo). Sincroniza as conexões “Conectado”; uma empresa com erro não trava as outras, e conexões “Com problema” esperam um token novo em Conexões. Planos gratuitos da Vercel permitem cron diário (confirmar no seu plano).
+- **Ainda não feito (próximas etapas):** stories (números só ficam 24 h), botão “Conectar meu Instagram” para o cliente (OAuth, exige App Review), indicação de fonte (“automático”) na Rotina semanal, campanhas/anúncios.
 - Nomes de métricas conferidos na documentação da Meta em 19/11/2026 (Graph API v27.0); a Meta troca isso com frequência, por isso a leitura ignora o que não conhece.
 
 ## Segurança (como o isolamento funciona)
