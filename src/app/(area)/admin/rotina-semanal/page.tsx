@@ -110,6 +110,13 @@ export default async function RotinaSemanal({
                   {m ? `Atualizado em ${formatDate(m.coletadoEm)}` : "Sem números ainda"}
                 </StatusPill>
               </div>
+              {m && (
+                <p className="a-hint" style={{ marginTop: -4 }}>
+                  {m.fonte === "meta"
+                    ? "Números automáticos do Instagram. Se você salvar aqui, o registro passa a contar como manual."
+                    : "Números digitados por você."}
+                </p>
+              )}
               <div className="a-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10 }}>
                 {METRICAS_POST.map((mt) => (
                   <label key={mt.key} className="a-field" style={{ fontSize: ".78rem" }}>
