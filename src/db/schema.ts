@@ -259,9 +259,13 @@ export const posts = pgTable("posts", {
   dataPrevista: date("data_prevista", { mode: "string" }),
   dataPublicada: date("data_publicada", { mode: "string" }),
   link: text("link"),
+  /** Fase 6: id da mídia no Instagram, preenchido pela sincronização (casado pelo link do post). */
+  metaMediaId: text("meta_media_id"),
   status: postStatusEnum("status").notNull().default("rascunho"),
   criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const metricaFonteEnum = pgEnum("metrica_fonte", ["manual", "meta"]);
 
 export const postMetricas = pgTable("post_metricas", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -278,6 +282,8 @@ export const postMetricas = pgTable("post_metricas", {
   visitasPerfil: integer("visitas_perfil").notNull().default(0),
   cliquesLink: integer("cliques_link").notNull().default(0),
   seguidoresGanhos: integer("seguidores_ganhos").notNull().default(0),
+  /** Fase 6: "manual" (Rotina semanal) ou "meta" (sincronização automática). */
+  fonte: metricaFonteEnum("fonte").notNull().default("manual"),
 });
 
 export const indicadoresMes = pgTable(
@@ -482,3 +488,25 @@ export type AssinaturaExtra = typeof assinaturaExtras.$inferSelect;
 export type Fatura = typeof faturas.$inferSelect;
 export type Papel = (typeof papelEnum.enumValues)[number];
 export type PlanoItemTipo = (typeof planoItemTipoEnum.enumValues)[number];
+
+// ───────────── Fase 6: conexão com a API da Meta (Instagram) ─────────────
+
+export const conexaoMetaStatusEnum = pgEnum("conexao_meta_status", ["ativa", "erro", "desconectada"]);
+
+/** Uma conexão de Instagram por empresa. O token fica CRIPTOGRAFADO (AES-256-GCM, chave META_TOKEN_KEY); nunca sai do servidor. */
+export const conexoesMeta = pgTable("conexoes_meta", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  empresaId: uuid("empresa_id")
+    .notNull()
+    .unique()
+    .references(() => empresas.id, { onDelete: "cascade" }),
+  igUserId: text("ig_user_id").notNull(),
+  igUsername: text("ig_username"),
+  tokenCifrado: text("token_cifrado").notNull(),
+  status: conexaoMetaStatusEnum("status").notNull().default("ativa"),
+  ultimoErro: text("ultimo_erro"),
+  ultimaSincronizacao: timestamp("ultima_sincronizacao", { withTimezone: true }),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type ConexaoMeta = typeof conexoesMeta.$inferSelect;

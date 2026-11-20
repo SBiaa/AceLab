@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/rotina-semanal", label: "Rotina semanal" },
         { href: "/admin/campanhas", label: "Campanhas" },
         { href: "/admin/indicadores", label: "Indicadores" },
+        { href: "/admin/conexoes", label: "Conexões" },
         { href: "/admin/metas", label: "Metas" },
         { href: "/admin/arquivos", label: "Arquivos" },
         { href: "/admin/entregas", label: "Entregas" },

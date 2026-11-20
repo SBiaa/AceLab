@@ -31,6 +31,7 @@ npm run dev
 | `ADMIN_EMAIL`, `ADMIN_NOME` | Usados por `npm run admin:criar`. `ADMIN_EMAIL` também recebe o aviso quando o cliente aprova ou pede ajuste (precisa de `RESEND_API_KEY`/`EMAIL_FROM`; sem isso o contador no painel já avisa). |
 | `PIX_CHAVE`, `PIX_NOME_RECEBEDOR`, `PIX_CIDADE` | Geram o “PIX copia e cola” das faturas. Se vazios, a fatura nasce sem PIX e você cola o código à mão (Editar fatura). |
 | `BLOB_READ_WRITE_TOKEN` | Upload de print/mídia dos posts (Vercel Blob). Sem ele, cole o link da imagem no campo de URL. Crie o Blob store no painel da Vercel (Storage) e copie o token. |
+| `META_TOKEN_KEY` | Chave (32 bytes em base64, `openssl rand -base64 32`) que cifra os tokens do Instagram no banco. Sem ela, conectar/sincronizar falha de propósito. `META_GRAPH_VERSION` é opcional (padrão `v27.0`). |
 | `NEXT_PUBLIC_WHATSAPP_ACE` | Número do botão “Quero adicionar” (só dígitos, com DDI). |
 | `AUTH_URL` | Normalmente **não definir** (usa o host da requisição). |
 
@@ -87,6 +88,15 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 - **Anti-robô e abuso:** Cloudflare Turnstile + campo-isca + limite por IP e por e-mail (guardamos só hashes, tabela `limites_uso`). **Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` (widget grátis em dash.cloudflare.com → Turnstile) antes de publicar:** em produção, sem a chave secreta, o cadastro público fica bloqueado de propósito. Em dev, sem chave, passa direto.
 - **LGPD:** o aceite grava a data e a versão do texto (`leads.consentimento_*`); a página `/privacidade` descreve esses dados.
 
+## Instagram automático: núcleo da Fase 6
+
+- **Admin → Conexões:** por empresa, informe o **ID da conta do Instagram** e um **token de acesso** (por ora gerado por você no Meta for Developers / Business Manager, com as permissões `instagram_basic`, `instagram_manage_insights` e `pages_read_engagement`). O sistema testa o token na Meta antes de guardar; o token fica **cifrado** (AES-256-GCM) e nunca volta para a tela.
+- **Sincronizar agora:** lista os posts dos últimos 45 dias da conta, casa com os posts **publicados** pelo **link** (campo Link do post; precisa ser o endereço `instagram.com/p/…` ou `/reel/…`) e grava um registro novo em `post_metricas` com `fonte = meta`. Se nada mudou desde a última coleta, não grava de novo. Atualiza também os seguidores do mês em Indicadores.
+- **O que a Meta não entrega por post** (ex.: cliques no link) herda o último valor manual da Rotina semanal. Posts sem link ou sem correspondência são contados como "sem correspondência".
+- Erro de token (expirado/sem permissão) marca a conexão como “Com problema” e mostra o motivo.
+- **Ainda não feito (próximas etapas):** coleta agendada (Vercel Cron), stories (números só ficam 24 h), botão “Conectar meu Instagram” para o cliente (OAuth, exige App Review), indicação de fonte (“automático”) na Rotina semanal, campanhas/anúncios.
+- Nomes de métricas conferidos na documentação da Meta em 19/11/2026 (Graph API v27.0); a Meta troca isso com frequência, por isso a leitura ignora o que não conhece.
+
 ## Segurança (como o isolamento funciona)
 
 - Toda consulta de dados de empresa passa por `src/server/dal.ts` e recebe o usuário da sessão. Cliente só lê empresas às quais está vinculado; a checagem é no servidor, não na tela.
@@ -117,4 +127,4 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 ## Fases
 
 1. Fundação + Meu plano + Financeiro (entregue)
-2. Postagens, insights e campanhas (entregue) · 3. Aprovação, metas e relatório (entregue) · 4. **Pedidos, arquivos e linha do tempo** (entregue) · 5. **Área aberta (leads)** ← esta entrega · 6. Automação (API da Meta)
+2. Postagens, insights e campanhas (entregue) · 3. Aprovação, metas e relatório (entregue) · 4. **Pedidos, arquivos e linha do tempo** (entregue) · 5. **Área aberta (leads)** (entregue) · 6. Automação (API da Meta): **núcleo** ← esta entrega
