@@ -1,35 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Fraunces, Poppins } from "next/font/google";
 import { whatsappLink } from "@/lib/data";
+import { fraunces, poppins } from "@/lib/fonts";
 import { DrawLine, FadeUp, GrowIn, Item, MotionRoot, ScrollSlide, Stagger } from "./ScrollFx";
+import { SiteFinalCta, SiteNav, Star, Wave } from "./SiteChrome";
 import s from "./OficialHome.module.css";
-
-const fraunces = Fraunces({ variable: "--oc-serif", subsets: ["latin"], weight: "600", style: ["normal", "italic"] });
-const poppins = Poppins({ variable: "--oc-sans", subsets: ["latin"], weight: ["400", "500"] });
-
-/** A estrela de quatro pontas da marca. */
-function Star({ fill, size, className }: { fill?: string; size?: number | string; className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" width={size} height={size} className={className}>
-      <path
-        d="M50 0C54 28 72 46 100 50C72 54 54 72 50 100C46 72 28 54 0 50C28 46 46 28 50 0Z"
-        fill={fill ?? "none"}
-      />
-    </svg>
-  );
-}
-
-/** Onda que faz a transição entre uma seção e outra. */
-function Wave({ from, to, d }: { from: string; to: string; d: string }) {
-  return (
-    <div className={s.wave} style={{ background: from }} aria-hidden="true">
-      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path d={d} fill={to} />
-      </svg>
-    </div>
-  );
-}
 
 const NOITE = "#32045B";
 const NEVOA = "#F6F0F9";
@@ -83,20 +57,7 @@ export function OficialHome() {
       <header className={s.hero}>
         <Star className={`${s.spin} ${s.heroStar}`} />
         <div className={s.wrap}>
-          <nav className={s.nav} aria-label="Principal">
-            <Link href="/" aria-label="Ace, página inicial">
-              <Image src="/images/opcao-c/logo-ace.png" alt="Ace" width={70} height={36} className={s.navLogo} priority />
-            </Link>
-            <div className={s.navLinks}>
-              <a href="#jogadas">Trabalhos</a>
-              <a href="#cartas">Serviços</a>
-              <Link href="/social-media">Planos de social media</Link>
-              <Link href="/entrar">Área do cliente</Link>
-              <a href={whatsappLink} className={`${s.btn} ${s.btnP} ${s.btnSm}`} target="_blank" rel="noopener noreferrer">
-                Falar no WhatsApp
-              </a>
-            </div>
-          </nav>
+          <SiteNav />
 
           <div className={s.heroRow}>
             <Stagger className={s.heroCopy} stagger={0.12}>
@@ -307,38 +268,7 @@ export function OficialHome() {
       <Wave from={NEVOA} to={NOITE} d="M0 120V60C240 0 500 0 740 40C980 80 1220 70 1440 20V120Z" />
 
       {/* Chamada final + rodapé */}
-      <section className={s.final}>
-        <Star className={`${s.spin} ${s.finalStar}`} />
-        <FadeUp className={`${s.wrap} ${s.center}`} y={48}>
-          <h2 className={`${s.serif} ${s.finalTitle}`}>
-            Tem um projeto? Bora pra <em>mesa.</em>
-          </h2>
-          <p className={s.finalSub}>Conta o que você precisa e eu te respondo em até 24 horas.</p>
-          <div className={`${s.actions} ${s.actionsCenter}`}>
-            <a href={whatsappLink} className={`${s.btn} ${s.btnP}`} target="_blank" rel="noopener noreferrer">
-              Chamar no WhatsApp
-            </a>
-            <Link href="/comecar" className={`${s.btn} ${s.btnG}`}>
-              Pedir um orçamento
-            </Link>
-          </div>
-        </FadeUp>
-
-        <footer className={s.foot}>
-          <div className={`${s.wrap} ${s.footInner}`}>
-            <div className={s.footCol}>
-              <Image src="/images/opcao-c/logo-ace-branco.png" alt="Ace" width={80} height={40} className={s.footLogo} />
-              <p>O ás do seu negócio.</p>
-            </div>
-            <div className={`${s.footCol} ${s.footContact}`}>
-              <div>tel — 11 9 3407 0411</div>
-              <div>instagram — @ace_4a</div>
-              <div>email — contato@acelab.com.br</div>
-            </div>
-            <div className={s.copy}>© {new Date().getFullYear()} Ace. Todos os direitos reservados.</div>
-          </div>
-        </footer>
-      </section>
+      <SiteFinalCta />
     </MotionRoot>
   );
 }
