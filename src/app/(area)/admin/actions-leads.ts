@@ -4,8 +4,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { signIn } from "@/auth";
 import { getOrm } from "@/db";
+import { enviarLinkDeSenha } from "@/server/senha-link";
 import { atualizarStatusLead, virarCliente } from "@/server/dal-leads";
 import { requireAdmin } from "@/server/session";
 
@@ -32,13 +32,7 @@ export async function converterLead(fd: FormData) {
   if (!empresa.success) voltar("erro", "Escolha a empresa do cliente");
   const r = await virarCliente(getOrm(), actor, id, empresa.data);
   if (!r) voltar("erro", "Não foi possível converter este lead.");
-  let enviou = true;
-  try {
-    await signIn("resend", { email: r.email, redirect: false, redirectTo: "/cliente" });
-  } catch (err) {
-    console.error("Falha ao enviar convite", err);
-    enviou = false;
-  }
+  const enviou = await enviarLinkDeSenha(r.email, "convite", "/cliente");
   revalidatePath("/admin", "layout");
   voltar(enviou ? "ok" : "erro", enviou ? `${r.email} agora é cliente e recebeu o convite` : "Convertido, mas o e-mail não foi enviado. Reenvie o convite na página da empresa.");
 }

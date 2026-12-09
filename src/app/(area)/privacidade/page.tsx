@@ -39,7 +39,7 @@ export default function PrivacidadePage() {
 
         <h2>Como você entra</h2>
         <p>
-          Sem senha: enviamos um link para o seu e-mail. Guardamos um cookie de sessão apenas para manter você conectado neste aparelho.
+          Você entra com e-mail e senha. Guardamos a senha apenas de forma criptografada (ninguém, nem a Ace, consegue lê-la) e enviamos um link ao seu e-mail para criar ou trocar a senha. Guardamos um cookie de sessão apenas para manter você conectado neste aparelho.
         </p>
 
         <h2>Com quem compartilhamos</h2>

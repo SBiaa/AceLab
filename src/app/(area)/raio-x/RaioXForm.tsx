@@ -70,7 +70,7 @@ export function RaioXForm({ logado }: { logado: boolean }) {
           <legend className="a-label" style={{ padding: "0 6px" }}>
             Para onde mandamos o resultado?
           </legend>
-          <p className="a-hint">Você recebe um link por e-mail para ver sua nota e as 3 prioridades. Sem senha.</p>
+          <p className="a-hint">Você recebe um link por e-mail para criar sua senha e ver sua nota e as 3 prioridades.</p>
           <label className="a-field">
             Seu nome
             <input name="nome" required autoComplete="name" />

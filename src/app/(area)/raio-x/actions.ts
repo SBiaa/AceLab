@@ -46,6 +46,6 @@ export async function enviarRaioX(_prev: RaioXState, fd: FormData): Promise<Raio
   await registrarLead(db, usuario, "raio_x");
   const rx = await salvarRaioX(db, usuario.id, negocio, respostas);
   await avisarAdmin("Novo Raio-X feito", `${c.contato.nome} (${c.contato.email}, ${c.contato.telefone}) — ${nomeNegocio}.`);
-  await enviarLinkDeAcesso(usuario.email, `/raio-x/${rx.id}`);
+  await enviarLinkDeAcesso(usuario.email, `/raio-x/${rx.id}`, "raio-x");
   redirect("/raio-x/enviado");
 }

@@ -11,7 +11,7 @@ Todos os dados abaixo são **fictícios** e vivem só no banco de desenvolviment
 | Dona da Padaria Exemplo (cliente) | `cliente.teste@exemplo.local` | `/cliente` |
 | Visitante novo (lead) | qualquer e-mail novo, ex. `maria.nova@exemplo.local` | `/raio-x`, `/lead` |
 
-**Como entrar:** `/entrar` → digite o e-mail → o link aparece no **terminal do servidor** (sem chave de e-mail, em dev). Peça para mim "passa o link do admin / do cliente" que eu busco no log e te entrego. O link vale 15 min e é de uso único.
+**Como entrar:** `/entrar` → e-mail + senha. Para os dois personagens acima a senha de teste é `Teste-Ace-2026` (essas contas só existem no banco de desenvolvimento). Para um e-mail novo (lead), a senha é criada pelo link que sai no **terminal do servidor** (sem chave de e-mail, em dev). Também dá para testar **Esqueci minha senha** em `/entrar/esqueci`: o link de criar senha aparece no terminal, vale 24 h e só funciona uma vez.
 
 **Empresa fictícia:** Padaria Exemplo (teste). Plano *Em Alta*, R$ 700,00 (condição especial `[DEFINIR]`), 5 posts publicados (um deles "automático"), uma campanha ativa, metas, pedidos, arquivos e entregas de exemplo.
 
@@ -57,7 +57,7 @@ A Padaria já está com uma conexão **fictícia** (`@padaria_exemplo`, token fa
 ## 4. Área aberta: leads e Raio-X (sem login primeiro)
 
 1. Abra `/raio-x` em janela anônima. Preencha: *Doceria da Ana*, segmento *confeitaria*, 12 perguntas, nome *Maria Nova*, e-mail `maria.nova@exemplo.local`, WhatsApp, marque a privacidade.
-2. Chega em “enviado”; o link de acesso sai no log do servidor. Abra: nota de 0 a 10 + 3 prioridades.
+2. Chega em “enviado”; o link para criar a senha sai no log do servidor. Abra, escolha uma senha: você já entra e vê a nota de 0 a 10 + 3 prioridades.
 3. **`/lead`:** seus Raio-X e o **Kit de avaliações Google**: cole `https://maps.app.goo.gl/exemplo` e gere o cartaz imprimível com QR; baixe o PNG do QR.
 4. Como lead, tente `/cliente` ou `/admin`: não deve entrar.
 5. **Admin → Leads:** Maria aparece com nota, kit gerado e WhatsApp direto. Mude *novo → contatado* e use **Virar cliente** (escolha a Padaria): o mesmo login passa a ver `/cliente`.

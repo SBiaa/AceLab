@@ -43,6 +43,13 @@
       "when": 1795142459488,
       "tag": "0005_meta_instagram",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796838852898,
+      "tag": "0006_senha_login",
+      "breakpoints": true
     }
   ]
 }

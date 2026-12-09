@@ -9,7 +9,7 @@ export default function RaioXEnviado() {
       <section className="a-card a-stack">
         <Star size={30} color="crimson" />
         <h1 style={{ fontSize: "1.6rem" }}>Seu Raio-X está pronto!</h1>
-        <p>Enviamos um link para o seu e-mail. Clique nele para ver a sua nota e as 3 prioridades. O link vale por 15 minutos.</p>
+        <p>Enviamos um link para o seu e-mail. Clique nele, escolha uma senha e veja a sua nota e as 3 prioridades. O link vale por 24 horas.</p>
         <p className="a-muted">Não chegou? Veja a caixa de spam.</p>
         <Link className="a-btn ghost" href="/">
           Voltar ao site

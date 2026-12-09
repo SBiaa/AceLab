@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, gte, isNull, lte, or, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { signIn } from "@/auth";
+import { enviarLinkDeSenha } from "@/server/senha-link";
 import { getOrm } from "@/db";
 import {
   assinaturaExtras,
@@ -95,13 +95,7 @@ export async function atualizarEmpresa(fd: FormData) {
 // ───────── usuários (convite) ─────────
 
 async function enviarConvite(email: string) {
-  try {
-    await signIn("resend", { email, redirect: false, redirectTo: "/cliente" });
-    return true;
-  } catch (err) {
-    console.error("Falha ao enviar convite", err);
-    return false;
-  }
+  return enviarLinkDeSenha(email, "convite", "/cliente");
 }
 
 export async function convidarUsuario(fd: FormData) {

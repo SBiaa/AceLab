@@ -15,7 +15,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
           <h1 style={{ fontSize: "1.6rem" }}>Entrar na sua área</h1>
         </div>
         <p className="a-muted">
-          Sem senha para decorar. Digite seu e-mail e a gente manda um link de acesso.
+          Digite o e-mail e a senha que você criou. Ainda não tem senha? Use “Esqueci minha senha” e a gente manda um link para criar.
         </p>
         <LoginForm voltar={voltar ?? ""} />
         <p className="a-hint">

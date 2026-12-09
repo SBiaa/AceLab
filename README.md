@@ -1,12 +1,12 @@
 # Ace — site e Área do Cliente
 
-Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (link mágico por e-mail).
+Next.js 16 (App Router) + Postgres (Neon) + Drizzle + Auth.js (login por e-mail e senha).
 
 - Site institucional: `/`, `/google`, `/comecar`, …
 - **Área do cliente:** `/cliente` (Início, Aprovar posts, Postagens, Campanhas, Metas, Relatório, Linha do tempo, Pedidos, Arquivos, Meu plano, Financeiro)
 - **Área aberta:** `/raio-x` (público), `/entrar/cadastro` e `/lead` (Raio-X e Kit de avaliações)
 - **Painel admin:** `/admin` (Resumo, Aprovações, Pedidos, Leads, Empresas, Planos, Posts, Rotina semanal, Campanhas, Indicadores, Metas, Arquivos, Entregas, Faturas)
-- Entrada sem senha: `/entrar` · Privacidade (LGPD): `/privacidade`
+- Login com e-mail e senha: `/entrar` (criar/trocar senha: `/entrar/esqueci`) · Privacidade (LGPD): `/privacidade`
 
 > Este projeto usa Next.js 16 (`middleware` virou `proxy`). Antes de mexer em APIs do Next, leia `node_modules/next/dist/docs/`.
 
@@ -27,8 +27,8 @@ npm run dev
 | `DATABASE_URL` | Banco Neon. **Local: branch `dev`.** Produção: variável da Vercel (branch `main`). |
 | `TEST_DATABASE_URL` | Branch `test` do Neon, usado só por `npm test`. |
 | `AUTH_SECRET` | Segredo do Auth.js. Gere com `npx auth secret`. |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Envio do link mágico. **Sem a chave, em dev o link aparece no terminal do `npm run dev`.** Em produção, sem a chave o login falha de propósito. |
-| `ADMIN_EMAIL`, `ADMIN_NOME` | Usados por `npm run admin:criar`. `ADMIN_EMAIL` também recebe o aviso quando o cliente aprova ou pede ajuste (precisa de `RESEND_API_KEY`/`EMAIL_FROM`; sem isso o contador no painel já avisa). |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Envio do link para criar/redefinir a senha (convite, Raio-X, “esqueci minha senha”). **Sem a chave, em dev o link aparece no terminal do `npm run dev`.** Em produção, sem a chave o envio falha de propósito. |
+| `ADMIN_EMAIL`, `ADMIN_NOME`, `ADMIN_SENHA` | Usados por `npm run admin:criar` (`ADMIN_SENHA` é opcional e define a senha na hora). `ADMIN_EMAIL` também recebe o aviso quando o cliente aprova ou pede ajuste (precisa de `RESEND_API_KEY`/`EMAIL_FROM`; sem isso o contador no painel já avisa). |
 | `PIX_CHAVE`, `PIX_NOME_RECEBEDOR`, `PIX_CIDADE` | Geram o “PIX copia e cola” das faturas. Se vazios, a fatura nasce sem PIX e você cola o código à mão (Editar fatura). |
 | `BLOB_READ_WRITE_TOKEN` | Upload de print/mídia dos posts (Vercel Blob). Sem ele, cole o link da imagem no campo de URL. Crie o Blob store no painel da Vercel (Storage) e copie o token. |
 | `META_TOKEN_KEY` | Chave (32 bytes em base64, `openssl rand -base64 32`) que cifra os tokens do Instagram no banco. Sem ela, conectar/sincronizar falha de propósito. `META_GRAPH_VERSION` é opcional (padrão `v27.0`). |
@@ -44,19 +44,19 @@ MIGRATE_DATABASE_URL="<url do branch main>" npm run db:migrate
 ## Como criar o admin
 
 ```bash
-ADMIN_EMAIL=voce@exemplo.com ADMIN_NOME="Bia" npm run admin:criar
+ADMIN_EMAIL=voce@exemplo.com ADMIN_NOME="Bia" ADMIN_SENHA='uma senha boa 123' npm run admin:criar
 ```
 
-Depois entre em `/entrar` com esse e-mail e use o link que chegar. O comando também promove um usuário já existente.
+Depois entre em `/entrar` com esse e-mail e essa senha. O comando também promove um usuário já existente. Sem `ADMIN_SENHA`, use **Esqueci minha senha** em `/entrar`. Para definir ou trocar a senha de qualquer usuário pelo terminal: `EMAIL=... SENHA='...' npm run senha:definir`.
 
 ## Como convidar um cliente
 
 1. `/admin/empresas` → crie a empresa (ou abra uma existente).
-2. Em **Usuários com acesso**, informe nome e e-mail → **Convidar por e-mail**. O cliente recebe o link de acesso (vale 15 min; ele pode pedir outro em `/entrar` a qualquer momento).
+2. Em **Usuários com acesso**, informe nome e e-mail → **Convidar por e-mail**. O cliente recebe um link para escolher a senha (vale 24 horas, uso único; ele pode pedir outro em **Esqueci minha senha**). Depois entra com e-mail e senha.
 3. Em **Assinaturas**, crie a assinatura (plano ou acordo personalizado, valor, condição especial, link do contrato e extras).
 4. No **Resumo**, clique em **Gerar faturas do mês** (pode repetir sem duplicar) e, quando o PIX cair, **Marcar como paga** em `/admin/faturas`.
 
-Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma tela de “olhe seu e-mail”.
+Só e-mails cadastrados recebem link. Quem não existe recebe a mesma tela de “olhe seu e-mail”. Senhas ficam só como hash (scrypt) e o login tem limite de tentativas por e-mail e por IP.
 
 ## Rotina semanal (Fase 2)
 
@@ -69,7 +69,7 @@ Só e-mails cadastrados por você recebem link. Quem não existe recebe a mesma 
 
 - **Aprovação:** cadastre o post em **Posts** com status “Aguardando aprovação”. O cliente vê a lista por semana em **Aprovar posts** e escolhe *Aprovar* ou *Pedir ajuste* (com texto). Isso registra quem e quando (`post_comentarios`, nunca apagado). Você é avisado pelo contador “Aprovações (n)” no menu e, se configurado, por e-mail. Em **Aprovações**: *ajuste pedido* → corrija e **Reenviar para aprovação**; *aprovado* → **Marcar como agendado** (e depois publique em Posts, com a data).
 - **Metas:** em **Metas** (admin) defina poucos alvos por empresa/mês (seguidores, avaliações no Google, cliques no WhatsApp, agendamentos, alcance dos posts). O realizado vem de **Indicadores** e do alcance dos posts. O cliente vê barra e uma frase (“Faltam 6 avaliações no Google pra bater a meta”).
-- **Relatório mensal:** `/cliente/relatorio?mes=AAAA-MM` junta posts, uso do plano, campanhas, metas e indicadores. Botões: **Imprimir / salvar em PDF** e **Mandar o link no WhatsApp** (o cliente entra com o link mágico). Como admin, o comentário livre (“Um recado da Ace”) aparece para você editar na própria página.
+- **Relatório mensal:** `/cliente/relatorio?mes=AAAA-MM` junta posts, uso do plano, campanhas, metas e indicadores. Botões: **Imprimir / salvar em PDF** e **Mandar o link no WhatsApp** (o cliente entra com e-mail e senha). Como admin, o comentário livre (“Um recado da Ace”) aparece para você editar na própria página.
 - No plano, só os itens que saem dos posts (feed, stories, reels, vídeos curtos) têm barra de progresso; os demais (relatório, reunião, peça extra…) aparecem como “Incluso”.
 
 ## Pedidos, arquivos e linha do tempo (Fase 4)

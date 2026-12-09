@@ -55,6 +55,8 @@ export const usuarios = pgTable("usuarios", {
   image: text("imagem"),
   telefone: text("telefone"),
   papel: papelEnum("papel").notNull().default("cliente"),
+  /** Hash scrypt da senha (nunca a senha). Nulo = ainda não criou senha. */
+  senhaHash: text("senha_hash"),
   convidadoEm: timestamp("convidado_em", { withTimezone: true }),
   criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
 });

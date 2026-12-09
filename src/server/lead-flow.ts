@@ -1,7 +1,7 @@
-import { signIn } from "@/auth";
 import { getOrm } from "@/db";
 import { chaveDeLimite, consumirCota, ipDaRequisicao } from "@/lib/limites";
 import { verificarTurnstile } from "@/lib/turnstile";
+import { enviarLinkDeSenha, type MotivoLink } from "./senha-link";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -37,11 +37,7 @@ export async function protegerAcaoPublica(fd: FormData, acao: string, email: str
   return { ok: true };
 }
 
-/** Envia o link mágico (a resposta da tela é sempre a mesma, exista o e-mail ou não). */
-export async function enviarLinkDeAcesso(email: string, destino: string): Promise<void> {
-  try {
-    await signIn("resend", { email, redirect: false, redirectTo: destino });
-  } catch (err) {
-    console.error("Falha ao enviar link de acesso", err);
-  }
+/** Envia o link para criar a senha (a resposta da tela é sempre a mesma, exista o e-mail ou não). */
+export async function enviarLinkDeAcesso(email: string, destino: string, motivo: MotivoLink = "convite"): Promise<void> {
+  await enviarLinkDeSenha(email, motivo, destino);
 }
