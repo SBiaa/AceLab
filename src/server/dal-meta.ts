@@ -187,8 +187,19 @@ async function sincronizarConexao(db: Db, conexao: ConexaoMeta, opts: OpcoesSync
       .where(eq(conexoesMeta.id, conexao.id));
     return resultado;
   } catch (e) {
-    const msg = e instanceof MetaApiError ? (e.tokenInvalido ? "Token expirado ou sem permissão. Gere um novo." : e.message) : "Falha na sincronização.";
-    await db.update(conexoesMeta).set({ status: "erro", ultimoErro: msg }).where(eq(conexoesMeta.id, conexao.id));
+    // Só um token recusado (190/401) desliga a conexão: ele não se resolve sozinho e exige um token novo.
+    // Falha passageira (Meta fora do ar, limite de chamadas, rede) só registra o motivo; a próxima coleta tenta de novo.
+    const tokenRuim = e instanceof MetaApiError && e.tokenInvalido;
+    const msg =
+      e instanceof MetaApiError
+        ? tokenRuim
+          ? "Token expirado ou sem permissão. Gere um novo."
+          : `Falha temporária na Meta: ${e.message}`
+        : "Falha na sincronização (tentaremos de novo na próxima coleta).";
+    await db
+      .update(conexoesMeta)
+      .set(tokenRuim ? { status: "erro", ultimoErro: msg } : { ultimoErro: msg })
+      .where(eq(conexoesMeta.id, conexao.id));
     throw new Error(msg);
   }
 }

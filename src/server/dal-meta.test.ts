@@ -97,6 +97,17 @@ suite("Instagram / Meta (banco)", () => {
     expect(await db.select().from(postMetricas).where(eq(postMetricas.postId, postId))).toHaveLength(2);
   });
 
+  it("falha passageira (Meta fora do ar) NÃO desliga a conexão; a coleta seguinte tenta de novo", async () => {
+    const fora: FetchFn = async () => json({ error: { message: "Service unavailable", code: 2 } }, 503);
+    await expect(sincronizarEmpresa(db, admin, empId, { fetchFn: fora })).rejects.toThrow(/temporária/);
+    const c = await getConexao(db, admin, empId);
+    expect(c?.status).toBe("ativa");
+    expect(c?.ultimoErro).toMatch(/temporária/);
+    const r = await sincronizarEmpresa(db, admin, empId, { fetchFn: metaFalsa({ reach: 400 }) });
+    expect(r.atualizados).toBe(1);
+    expect((await getConexao(db, admin, empId))?.ultimoErro).toBeNull();
+  });
+
   it("token expirado marca a conexão com erro e avisa", async () => {
     await expect(sincronizarEmpresa(db, admin, empId, { fetchFn: metaFalsa({ expirado: true }) })).rejects.toThrow(/expirado/);
     const c = await getConexao(db, admin, empId);
