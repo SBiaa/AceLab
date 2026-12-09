@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, DM_Sans } from "next/font/google";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { ProductionBanner } from "@/components/ProductionBanner";
 import "./globals.css";
 
 const playfairDisplay = Playfair_Display({
@@ -29,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${playfairDisplay.variable} ${dmSans.variable}`}>
       <body>
+        <ProductionBanner />
         {children}
         <CustomCursor />
       </body>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Poppins } from "next/font/google";
+import { AdsTracking } from "./AdsTracking";
 
 const fraunces = Fraunces({
   variable: "--g-display",
@@ -20,5 +21,10 @@ export const metadata: Metadata = {
 };
 
 export default function GoogleLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${fraunces.variable} ${poppins.variable}`}>{children}</div>;
+  return (
+    <div className={`${fraunces.variable} ${poppins.variable}`}>
+      {children}
+      <AdsTracking />
+    </div>
+  );
 }
