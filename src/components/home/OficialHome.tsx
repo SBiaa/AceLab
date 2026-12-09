@@ -52,6 +52,7 @@ const SERVICES: { glyph: Suit; title: string; desc: string; cta: string; href: s
   { glyph: "♠", title: "Sistemas sob medida", desc: "Agendamento, cadastro, controle e CRM pro seu jeito de trabalhar.", cta: "Ver sistemas", href: "/conecta" },
   { glyph: "♥", title: "Foto e vídeo", desc: "Produtos, ambiente, eventos e reels com cara profissional.", cta: "Ver portfólio", href: "#jogadas" },
   { glyph: "♦", title: "Impressos", desc: "Cartão, panfleto, cardápio, cartaz e fachada.", cta: "Ver kits", href: "/comecar" },
+  { glyph: "♣", title: "Loja no marketplace", desc: "Cadastro, manutenção e anúncios no Mercado Livre, Shopee e Nuvemshop.", cta: "Ver planos", href: "/marketplace" },
 ];
 
 const SUITS: { glyph: Suit; title: string; desc: string }[] = [
@@ -90,6 +91,7 @@ export function OficialHome() {
               <a href="#jogadas">Trabalhos</a>
               <a href="#cartas">Serviços</a>
               <Link href="/social-media">Planos de social media</Link>
+              <Link href="/entrar">Área do cliente</Link>
               <a href={whatsappLink} className={`${s.btn} ${s.btnP} ${s.btnSm}`} target="_blank" rel="noopener noreferrer">
                 Falar no WhatsApp
               </a>

@@ -125,6 +125,102 @@ export const plans: {
   },
 ];
 
+export const marketplacePlans: {
+  name: string;
+  price: string;
+  tagline: string;
+  tone: PlanTone;
+  gradient: boolean;
+  textColor: string;
+  mutedColor: string;
+  starColor: StarColor;
+  buttonVariant: "secondary" | "accent" | "primary";
+  features: string[];
+}[] = [
+  {
+    name: "Uma loja",
+    price: "R$ 450 + R$ 350/mês",
+    tagline: "Pra quem quer começar vendendo numa plataforma primeiro.",
+    tone: "paper",
+    gradient: false,
+    textColor: "var(--text-strong)",
+    mutedColor: "var(--text-muted)",
+    starColor: "plum",
+    buttonVariant: "secondary",
+    features: [
+      "Cadastro completo dos produtos (até 30 itens)",
+      "Configuração da loja e das categorias",
+      "Manutenção mensal do catálogo",
+      "Gestão de anúncios e promoções na própria plataforma",
+      "Relatório mensal de vendas e desempenho",
+    ],
+  },
+  {
+    name: "Duas lojas",
+    price: "R$ 800 + R$ 600/mês",
+    tagline: "Pra quem quer dobrar a vitrine sem dobrar o trabalho.",
+    tone: "brand",
+    gradient: true,
+    textColor: "var(--white)",
+    mutedColor: "var(--plum-100)",
+    starColor: "white",
+    buttonVariant: "accent",
+    features: [
+      "Tudo do plano Uma loja, nas 2 plataformas escolhidas",
+      "Cadastro cruzado de produtos, sem retrabalho",
+      "Gestão de anúncios nas duas lojas",
+      "Preços e estoque padronizados entre as plataformas",
+      "Atendimento direto via WhatsApp",
+    ],
+  },
+  {
+    name: "Mercado Livre + Shopee + Nuvemshop",
+    price: "R$ 1.100 + R$ 850/mês",
+    tagline: "Presença completa nos três principais marketplaces.",
+    tone: "ink",
+    gradient: true,
+    textColor: "var(--white)",
+    mutedColor: "var(--ink-300)",
+    starColor: "crimson",
+    buttonVariant: "primary",
+    features: [
+      "Tudo do plano Duas lojas, nas 3 plataformas",
+      "Loja própria (Nuvemshop) + marketplaces (Mercado Livre e Shopee)",
+      "Gestão completa de anúncios e promoções",
+      "Reunião mensal de estratégia e resultados",
+      "Prioridade no suporte",
+    ],
+  },
+];
+
+export const marketplaceFaqs = [
+  {
+    question: "A implantação é cobrada uma vez só?",
+    answer:
+      "Sim. O valor de implantação é cobrado uma única vez por loja, no início do trabalho. Depois disso, só a mensalidade de manutenção e anúncios.",
+  },
+  {
+    question: "A verba de anúncios está incluída na mensalidade?",
+    answer:
+      "Não. A mensalidade cobre a gestão (criação, otimização e acompanhamento dos anúncios). A verba investida em anúncios é paga direto pra cada plataforma, à parte, e combinamos o valor junto com você.",
+  },
+  {
+    question: "Vocês criam a conta da loja ou eu já preciso ter uma?",
+    answer:
+      "Os dois casos funcionam. Se você já tem conta no Mercado Livre, Shopee ou Nuvemshop, a gente assume o cadastro e a manutenção. Se ainda não tem, ajudamos a criar.",
+  },
+  {
+    question: "Posso cadastrar mais de 30 produtos?",
+    answer:
+      "Pode. O plano Uma loja cobre até 30 itens na implantação; catálogos maiores entram num valor combinado à parte, proporcional ao volume de produtos.",
+  },
+  {
+    question: "Em quanto tempo a loja fica no ar?",
+    answer:
+      "Depende do número de produtos e das plataformas escolhidas, mas o prazo médio pra loja completa e cadastrada é de 7 a 15 dias úteis depois do envio das informações e fotos.",
+  },
+];
+
 export const steps = [
   { n: "1", title: "Conversa", desc: "A gente entende seu negócio, seu momento e onde você quer chegar." },
   { n: "2", title: "Estratégia", desc: "Montamos o plano certo pra sua realidade — sem fórmula pronta." },

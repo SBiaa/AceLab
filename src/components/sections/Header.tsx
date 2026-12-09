@@ -8,6 +8,8 @@ const NAV_LINKS = [
   { label: "Trabalhos", href: "/#jogadas" },
   { label: "Serviços", href: "/#cartas" },
   { label: "Planos de social media", href: "/social-media" },
+  { label: "Marketplaces", href: "/marketplace" },
+  { label: "Área do cliente", href: "/entrar" },
 ];
 
 export function Header() {

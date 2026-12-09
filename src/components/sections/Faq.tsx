@@ -6,7 +6,7 @@ import { Reveal } from "../ui/Reveal";
 import { faqs } from "@/lib/data";
 import styles from "./Faq.module.css";
 
-export function Faq() {
+export function Faq({ items = faqs }: { items?: { question: string; answer: string }[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -22,7 +22,7 @@ export function Faq() {
         </Reveal>
         <Reveal delay={0.1}>
           <div className={styles.list}>
-            {faqs.map((q, i) => {
+            {items.map((q, i) => {
               const open = openIndex === i;
               return (
                 <div className={styles.item} key={q.question}>
