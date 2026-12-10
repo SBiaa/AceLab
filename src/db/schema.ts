@@ -512,3 +512,23 @@ export const conexoesMeta = pgTable("conexoes_meta", {
 });
 
 export type ConexaoMeta = typeof conexoesMeta.$inferSelect;
+
+// ───────────── Blog do site (conteúdo público da Ace) ─────────────
+
+export const artigoStatusEnum = pgEnum("artigo_status", ["rascunho", "publicado"]);
+
+/** Artigos do blog em /blog. O corpo é Markdown, escrito no painel admin. */
+export const artigos = pgTable("artigos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  titulo: text("titulo").notNull(),
+  resumo: text("resumo"),
+  conteudo: text("conteudo").notNull().default(""),
+  capaUrl: text("capa_url"),
+  status: artigoStatusEnum("status").notNull().default("rascunho"),
+  publicadoEm: timestamp("publicado_em", { withTimezone: true }),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Artigo = typeof artigos.$inferSelect;

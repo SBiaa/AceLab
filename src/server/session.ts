@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getOrm } from "@/db";
@@ -30,9 +31,16 @@ export async function requireCliente(): Promise<Actor> {
   return actor;
 }
 
-/** Empresa em exibição: a escolhida via ?empresa= (se o usuário tiver acesso) ou a primeira. */
+/** Cookie com a empresa escolhida no seletor do cabeçalho (vale só para /cliente). */
+export const COOKIE_EMPRESA = "ace_empresa";
+
+/**
+ * Empresa em exibição: a do ?empresa= (link compartilhado), senão a escolhida no seletor (cookie),
+ * senão a primeira. Só vale se o usuário tiver acesso — a lista já vem filtrada pela DAL.
+ */
 export async function getEmpresaAtual(actor: Actor, escolhida?: string) {
   const lista = await listEmpresasDoUsuario(getOrm(), actor);
-  const atual = lista.find((e) => e.id === escolhida) ?? lista[0] ?? null;
+  const salva = (await cookies()).get(COOKIE_EMPRESA)?.value;
+  const atual = lista.find((e) => e.id === escolhida) ?? lista.find((e) => e.id === salva) ?? lista[0] ?? null;
   return { atual, lista };
 }

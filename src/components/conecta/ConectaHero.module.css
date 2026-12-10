@@ -107,6 +107,30 @@
   font-size: 14px;
 }
 
+.visual {
+  flex-direction: column;
+  gap: 20px;
+}
+.visualMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 32px;
+  background: var(--cc-brand-primary);
+  color: #fff;
+  font-family: var(--cc-font-display);
+  font-weight: 700;
+  font-size: 72px;
+}
+.visualName {
+  font-family: var(--cc-font-display);
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--cc-text-heading);
+}
+
 @media (max-width: 860px) {
   .grid {
     flex-direction: column;

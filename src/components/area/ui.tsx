@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type Tone = "ok" | "wait" | "late" | "off";
+export type Tone = "ok" | "wait" | "late" | "off" | "info";
 
 export function StatusPill({ tone, children }: { tone: Tone; children: ReactNode }) {
   return <span className={`a-pill ${tone}`}>{children}</span>;
@@ -64,5 +64,41 @@ export function Field({
       )}
       {hint && <span className="a-hint">{hint}</span>}
     </label>
+  );
+}
+
+/** Cabeçalho de página: título, frase de apoio e ações à direita. */
+export function PageHeader({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="a-pagehead">
+      <div className="a-stack" style={{ gap: 6 }}>
+        <h1>{titulo}</h1>
+        {sub && <p className="a-muted">{sub}</p>}
+      </div>
+      {children && <div className="a-pagehead-act">{children}</div>}
+    </div>
+  );
+}
+
+/** Variação em relação ao mês anterior, com seta e cor. */
+export function Delta({ pct }: { pct: number | null }) {
+  if (pct === null) return <span className="a-hint">Sem mês anterior para comparar</span>;
+  const sobe = pct >= 0;
+  return (
+    <span className={`a-delta ${sobe ? "up" : "down"}`}>
+      <span aria-hidden="true">{sobe ? "↑" : "↓"}</span> {Math.abs(pct)}%
+      <span className="a-delta-txt"> {sobe ? "a mais" : "a menos"} que no mês passado</span>
+    </span>
+  );
+}
+
+/** Um número de destaque com rótulo e contexto. */
+export function StatTile({ label, value, children }: { label: string; value: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="a-stat">
+      <span className="a-label">{label}</span>
+      <p className="a-stat-v">{value}</p>
+      {children}
+    </div>
   );
 }

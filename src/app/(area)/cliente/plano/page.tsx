@@ -1,5 +1,4 @@
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
 import { Card, EmptyState, ProgressBar, StatusPill } from "@/components/area/ui";
 import { competenciaDe, formatBRL, formatDate, hojeISO } from "@/lib/format";
 import { TIPOS_ORDEM, TIPO_LABEL, whatsappAceLink } from "@/lib/plano-itens";
@@ -9,7 +8,7 @@ import { getEmpresaAtual, requireCliente } from "@/server/session";
 export default async function MeuPlanoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const actor = await requireCliente();
   const { empresa } = await searchParams;
-  const { atual, lista } = await getEmpresaAtual(actor, empresa);
+  const { atual } = await getEmpresaAtual(actor, empresa);
   if (!atual) {
     return (
       <Card>
@@ -25,7 +24,7 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
       <>
         <h1>Meu plano</h1>
         <Card>
-          <EmptyState>Seu plano ainda está sendo preparado ✦</EmptyState>
+          <EmptyState>Seu plano ainda está sendo preparado</EmptyState>
         </Card>
       </>
     );
@@ -63,7 +62,6 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
     <>
       <div className="a-stack">
         <h1>Meu plano</h1>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/plano" />
       </div>
 
       <Card>
@@ -86,7 +84,7 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
           <h2>O que está incluso</h2>
           <p className="a-hint">Os números do mês vão aparecendo aqui conforme as publicações saem.</p>
           {incluidos.length === 0 ? (
-            <EmptyState>Os itens do seu plano serão listados aqui em breve ✦</EmptyState>
+            <EmptyState>Os itens do seu plano serão listados aqui em breve</EmptyState>
           ) : (
             <ul className="a-list">{ordenar(incluidos).map((i, idx) => renderItem(i, `i${idx}`))}</ul>
           )}
@@ -107,7 +105,7 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
           <h2>Não está no seu plano</h2>
           <p className="a-muted">Quer incluir algum desses? Fala com a gente, é rapidinho.</p>
           {naoIncluidos.length === 0 ? (
-            <EmptyState>Seu plano já tem tudo que a gente oferece ✦</EmptyState>
+            <EmptyState>Seu plano já tem tudo que a gente oferece</EmptyState>
           ) : (
             <ul className="a-list">
               {ordenar(naoIncluidos).map((i) => (

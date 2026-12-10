@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <AreaShell
       titulo="Painel admin"
+      inicio="/admin"
       nome={s?.user?.name?.split(" ")[0] ?? s?.user?.email ?? ""}
       nav={[
         { href: "/admin", label: "Resumo" },
@@ -21,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/empresas", label: "Empresas" },
         { href: "/admin/planos", label: "Planos" },
         { href: "/admin/posts", label: "Posts" },
+        { href: "/admin/blog", label: "Blog" },
         { href: "/admin/rotina-semanal", label: "Rotina semanal" },
         { href: "/admin/campanhas", label: "Campanhas" },
         { href: "/admin/indicadores", label: "Indicadores" },

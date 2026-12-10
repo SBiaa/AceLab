@@ -12,6 +12,7 @@ export default async function LeadLayout({ children }: { children: React.ReactNo
   return (
     <AreaShell
       titulo="Área grátis"
+      inicio="/lead"
       nome={s?.user?.name?.split(" ")[0] ?? s?.user?.email ?? ""}
       nav={[
         { href: "/lead", label: "Início" },

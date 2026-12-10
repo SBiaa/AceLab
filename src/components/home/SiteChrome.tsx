@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { whatsappLink } from "@/lib/data";
 import { FadeUp } from "./ScrollFx";
+import { NavMenu } from "./NavMenu";
 import s from "./OficialHome.module.css";
 
 /** A estrela de quatro pontas da marca. Reaproveitada em toda página "Opção C". */
@@ -32,6 +33,7 @@ const NAV_LINKS = [
   { label: "Serviços", href: "/#cartas" },
   { label: "Planos de social media", href: "/social-media" },
   { label: "Marketplaces", href: "/marketplace" },
+  { label: "Blog", href: "/blog" },
   { label: "Área do cliente", href: "/entrar" },
 ];
 
@@ -51,6 +53,7 @@ export function SiteNav() {
         <a href={whatsappLink} className={`${s.btn} ${s.btnP} ${s.btnSm}`} target="_blank" rel="noopener noreferrer">
           Falar no WhatsApp
         </a>
+        <NavMenu links={NAV_LINKS} />
       </div>
     </nav>
   );

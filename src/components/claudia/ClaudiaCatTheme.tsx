@@ -36,7 +36,6 @@ export function ClaudiaCatTheme() {
         </Reveal>
         <Reveal delay={0.15} className={styles.visual}>
           <CatIcon width={110} height={110} className={styles.catIcon} />
-          <p className={styles.visualLabel}>Prints do tema Gatinho em breve ↓</p>
         </Reveal>
       </div>
     </div>

@@ -39,5 +39,5 @@ export async function abrirPedido(fd: FormData) {
   await avisarAdmin(`Novo pedido: ${titulo.slice(0, 80)}`, `${PEDIDO_TIPO_LABEL[tipo.data]}.\n\n${descricao}`);
   revalidatePath("/cliente", "layout");
   revalidatePath("/admin", "layout");
-  voltar(empresa.data, "ok", "Pedido enviado! Respondemos em até 24h ✦");
+  voltar(empresa.data, "ok", "Pedido enviado! Respondemos em até 24h.");
 }

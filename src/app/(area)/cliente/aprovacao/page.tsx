@@ -1,12 +1,13 @@
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
-import { Msg } from "@/components/area/Msg";
-import { Card, EmptyState } from "@/components/area/ui";
+import { PostPreview } from "@/components/area/PostPreview";
+import { SubmitButton } from "@/components/area/SubmitButton";
+import { Toast } from "@/components/area/Toast";
+import { Card, EmptyState, PageHeader } from "@/components/area/ui";
 import { formatDate } from "@/lib/format";
 import { PLATAFORMA_LABEL, POST_TIPO_LABEL } from "@/lib/metricas";
 import { agruparPorSemana, listPostsParaAprovar } from "@/server/dal-aprovacao";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
-import { responderAprovacao } from "./actions";
+import { aprovarVarios, desfazerAprovacao, responderAprovacao } from "./actions";
 
 function fimDaSemana(inicio: string) {
   const d = new Date(`${inicio}T00:00:00Z`);
@@ -14,14 +15,10 @@ function fimDaSemana(inicio: string) {
   return d.toISOString().slice(0, 10);
 }
 
-export default async function AprovacaoPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ empresa?: string; ok?: string; erro?: string }>;
-}) {
+export default async function AprovacaoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const actor = await requireCliente();
-  const { empresa, ok, erro } = await searchParams;
-  const { atual, lista } = await getEmpresaAtual(actor, empresa);
+  const { empresa } = await searchParams;
+  const { atual } = await getEmpresaAtual(actor, empresa);
   if (!atual) {
     return (
       <Card>
@@ -34,72 +31,81 @@ export default async function AprovacaoPage({
 
   return (
     <>
-      <div className="a-stack">
-        <h1>Aprovar posts</h1>
-        <p className="a-muted">Veja o que a gente preparou. Aprove ou peça ajuste — nada vai ao ar sem o seu ok.</p>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/aprovacao" />
-      </div>
-      <Msg ok={ok} erro={erro} />
+      <Toast desfazer={desfazerAprovacao} />
+      <PageHeader
+        titulo="Aprovar posts"
+        sub={
+          pendentes.length > 0
+            ? `${pendentes.length === 1 ? "1 post espera" : `${pendentes.length} posts esperam`} o seu ok. Nada vai ao ar sem a sua aprovação.`
+            : "Veja o que a gente preparou. Nada vai ao ar sem a sua aprovação."
+        }
+      />
 
       {semanas.length === 0 ? (
         <Card>
-          <EmptyState>Nada esperando a sua aprovação agora. Quando tiver post novo, ele aparece aqui ✦</EmptyState>
+          <EmptyState>Tudo aprovado por aqui. Quando tiver post novo, ele aparece nesta tela.</EmptyState>
         </Card>
       ) : (
         semanas.map((s) => (
           <section key={s.inicio ?? "sem-data"} className="a-stack" aria-label={s.inicio ? `Semana de ${formatDate(s.inicio)}` : "Sem data definida"}>
-            <h2>{s.inicio ? `Semana de ${formatDate(s.inicio)} a ${formatDate(fimDaSemana(s.inicio))}` : "Data a combinar"}</h2>
-            {s.posts.map((p) => {
-              const img = p.printUrl ?? (p.midiaUrl && !/\.mp4(\?|$)/i.test(p.midiaUrl) ? p.midiaUrl : null);
-              return (
-                <Card key={p.id}>
-                  <div className="a-grid c2" style={{ alignItems: "start" }}>
+            <div className="a-row">
+              <h2>{s.inicio ? `Semana de ${formatDate(s.inicio)} a ${formatDate(fimDaSemana(s.inicio))}` : "Data a combinar"}</h2>
+              {s.posts.length > 1 && (
+                <form action={aprovarVarios}>
+                  <input type="hidden" name="empresa" value={atual.id} />
+                  {s.posts.map((p) => (
+                    <input key={p.id} type="hidden" name="postId" value={p.id} />
+                  ))}
+                  <SubmitButton className="a-btn ghost sm" pendente="Aprovando…">
+                    Aprovar os {s.posts.length} desta semana
+                  </SubmitButton>
+                </form>
+              )}
+            </div>
+            {s.posts.map((p) => (
+              <Card key={p.id}>
+                <div className="a-aprov">
+                  <PostPreview
+                    empresa={atual.nome}
+                    printUrl={p.printUrl}
+                    midiaUrl={p.midiaUrl}
+                    legenda={p.legenda}
+                    alt={`Prévia do post ${p.titulo ?? POST_TIPO_LABEL[p.tipo]}`}
+                  />
+                  <div className="a-stack">
                     <div>
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={img} alt={`Prévia do post ${p.titulo ?? ""}`} style={{ width: "100%", borderRadius: 12, border: "1px solid var(--a-plum-line)" }} />
-                      ) : (
-                        <p className="a-empty">Prévia indisponível por enquanto ✦</p>
-                      )}
+                      <h3>{p.titulo ?? POST_TIPO_LABEL[p.tipo]}</h3>
+                      <p className="a-hint">
+                        {POST_TIPO_LABEL[p.tipo]} no {PLATAFORMA_LABEL[p.plataforma]}
+                        {p.dataPrevista ? ` · vai ao ar em ${formatDate(p.dataPrevista)}` : ""}
+                      </p>
                     </div>
-                    <div className="a-stack">
-                      <div>
-                        <strong>{p.titulo ?? POST_TIPO_LABEL[p.tipo]}</strong>
-                        <p className="a-hint">
-                          {POST_TIPO_LABEL[p.tipo]} no {PLATAFORMA_LABEL[p.plataforma]} · previsto para {formatDate(p.dataPrevista)}
-                        </p>
-                      </div>
-                      {p.legenda && <p style={{ whiteSpace: "pre-wrap" }}>{p.legenda}</p>}
 
-                      <form action={responderAprovacao}>
+                    <form action={responderAprovacao}>
+                      <input type="hidden" name="postId" value={p.id} />
+                      <input type="hidden" name="empresa" value={atual.id} />
+                      <input type="hidden" name="acao" value="aprovar" />
+                      <SubmitButton pendente="Aprovando…">Aprovar este post</SubmitButton>
+                    </form>
+                    <p className="a-hint">Mudou de ideia? Logo depois de aprovar aparece a opção de desfazer.</p>
+
+                    <details className="a-det">
+                      <summary>Pedir ajuste</summary>
+                      <form action={responderAprovacao} className="a-form" style={{ marginTop: 8 }}>
                         <input type="hidden" name="postId" value={p.id} />
                         <input type="hidden" name="empresa" value={atual.id} />
-                        <input type="hidden" name="acao" value="aprovar" />
-                        <button className="a-btn" type="submit">
-                          Aprovar
-                        </button>
+                        <input type="hidden" name="acao" value="ajuste" />
+                        <label className="a-field">
+                          O que você quer mudar?
+                          <textarea name="texto" required maxLength={1000} placeholder="Ex.: trocar a foto, mudar o preço, ajustar o texto…" />
+                        </label>
+                        <SubmitButton className="a-btn ghost sm">Enviar pedido de ajuste</SubmitButton>
                       </form>
-
-                      <details className="a-det">
-                        <summary>Pedir ajuste</summary>
-                        <form action={responderAprovacao} className="a-form" style={{ marginTop: 8 }}>
-                          <input type="hidden" name="postId" value={p.id} />
-                          <input type="hidden" name="empresa" value={atual.id} />
-                          <input type="hidden" name="acao" value="ajuste" />
-                          <label className="a-field">
-                            O que você quer mudar?
-                            <textarea name="texto" required maxLength={1000} placeholder="Ex.: trocar a foto, mudar o preço, ajustar o texto…" />
-                          </label>
-                          <button className="a-btn ghost sm" type="submit">
-                            Enviar pedido de ajuste
-                          </button>
-                        </form>
-                      </details>
-                    </div>
+                    </details>
                   </div>
-                </Card>
-              );
-            })}
+                </div>
+              </Card>
+            ))}
           </section>
         ))
       )}

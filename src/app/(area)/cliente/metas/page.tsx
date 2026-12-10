@@ -1,5 +1,4 @@
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
 import { MesNav } from "@/components/area/MesNav";
 import { Card, EmptyState, ProgressBar } from "@/components/area/ui";
 import { competenciaDoParam, formatNumero } from "@/lib/format";
@@ -26,12 +25,11 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
       <div className="a-stack">
         <h1>Metas do mês</h1>
         <p className="a-muted">Onde a gente quer chegar este mês e como estamos indo.</p>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/metas" />
         <MesNav base="/cliente/metas" competencia={competencia} extra={extra} />
       </div>
       {metas.length === 0 ? (
         <Card>
-          <EmptyState>As metas deste mês ainda estão sendo combinadas ✦</EmptyState>
+          <EmptyState>As metas deste mês ainda estão sendo combinadas</EmptyState>
         </Card>
       ) : (
         metas.map((m) => (

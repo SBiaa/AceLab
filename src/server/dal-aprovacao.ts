@@ -2,7 +2,7 @@
  * DAL da Fase 3: aprovação de posts, metas x resultado e dados do relatório mensal.
  * Mesma regra: toda função recebe o `actor` e checa acesso à empresa no servidor.
  */
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/db";
 import {
   empresas,
@@ -84,6 +84,52 @@ export async function responderPost(
   if (atualizados.length === 0) return { ok: false, motivo: "ja_respondido" };
   await db.insert(postComentarios).values({ postId, usuarioId: actor.id, texto: limpo, acao });
   return { ok: true, empresaId: p.empresaId };
+}
+
+/** Janela em que o cliente ainda pode desfazer a própria resposta. */
+export const JANELA_DESFAZER_MIN = 15;
+
+/**
+ * Desfaz a última resposta do cliente (aprovação ou pedido de ajuste) e devolve o post para "aguardando aprovação".
+ * Só vale dentro da janela e se a Ace ainda não andou com o post (agendou/publicou).
+ */
+export async function desfazerResposta(
+  db: Db,
+  actor: Actor,
+  postId: string,
+  agora: Date = new Date()
+): Promise<{ ok: true; empresaId: string } | { ok: false; motivo: "nao_encontrado" | "fora_da_janela" }> {
+  const [p] = await db.select().from(posts).where(eq(posts.id, postId)).limit(1);
+  if (!p) return { ok: false, motivo: "nao_encontrado" };
+  await assertEmpresaAcesso(db, actor, p.empresaId);
+  const desde = new Date(agora.getTime() - JANELA_DESFAZER_MIN * 60_000);
+  const [ultimo] = await db
+    .select()
+    .from(postComentarios)
+    .where(and(eq(postComentarios.postId, postId), eq(postComentarios.usuarioId, actor.id), gte(postComentarios.criadoEm, desde)))
+    .orderBy(desc(postComentarios.criadoEm))
+    .limit(1);
+  const statusEsperado = ultimo?.acao === "aprovou" ? "aprovado" : ultimo?.acao === "pediu_ajuste" ? "ajuste_pedido" : null;
+  if (!ultimo || !statusEsperado) return { ok: false, motivo: "fora_da_janela" };
+  const voltou = await db
+    .update(posts)
+    .set({ status: "aguardando_aprovacao" })
+    .where(and(eq(posts.id, postId), eq(posts.status, statusEsperado)))
+    .returning({ id: posts.id });
+  if (voltou.length === 0) return { ok: false, motivo: "fora_da_janela" };
+  await db.delete(postComentarios).where(eq(postComentarios.id, ultimo.id));
+  return { ok: true, empresaId: p.empresaId };
+}
+
+/** Próximos posts já aprovados/agendados (agenda do Início). */
+export async function listProximosPosts(db: Db, actor: Actor, empresaId: string, desdeISO: string, limite = 3): Promise<Post[]> {
+  await assertEmpresaAcesso(db, actor, empresaId);
+  return db
+    .select()
+    .from(posts)
+    .where(and(eq(posts.empresaId, empresaId), inArray(posts.status, ["aprovado", "agendado"]), gte(posts.dataPrevista, desdeISO)))
+    .orderBy(asc(posts.dataPrevista))
+    .limit(limite);
 }
 
 export type ComentarioView = { id: string; acao: "aprovou" | "pediu_ajuste" | "comentou"; texto: string | null; criadoEm: Date; autor: string | null };

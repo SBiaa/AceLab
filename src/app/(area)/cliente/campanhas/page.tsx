@@ -1,5 +1,4 @@
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
 import { Card, EmptyState, StatusPill } from "@/components/area/ui";
 import { formatBRL, formatDate, formatNumero } from "@/lib/format";
 import { PLATAFORMA_LABEL } from "@/lib/metricas";
@@ -17,7 +16,7 @@ const STATUS = {
 export default async function CampanhasPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const actor = await requireCliente();
   const { empresa } = await searchParams;
-  const { atual, lista } = await getEmpresaAtual(actor, empresa);
+  const { atual } = await getEmpresaAtual(actor, empresa);
   if (!atual) {
     return (
       <Card>
@@ -32,11 +31,10 @@ export default async function CampanhasPage({ searchParams }: { searchParams: Pr
       <div className="a-stack">
         <h1>Campanhas</h1>
         <p className="a-muted">Os anúncios pagos que a Ace cuida para o seu negócio e o que cada um trouxe.</p>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/campanhas" />
       </div>
       {camps.length === 0 ? (
         <Card>
-          <EmptyState>Ainda não temos campanhas no ar. Quando a primeira começar, você acompanha tudo por aqui ✦</EmptyState>
+          <EmptyState>Ainda não temos campanhas no ar. Quando a primeira começar, você acompanha tudo por aqui</EmptyState>
         </Card>
       ) : (
         camps.map((c) => {

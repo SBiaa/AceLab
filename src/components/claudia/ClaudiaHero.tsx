@@ -4,7 +4,11 @@ import { ClaudiaBadge } from "./ui/ClaudiaBadge";
 import { ClaudiaButton } from "./ui/ClaudiaButton";
 import { Reveal } from "../ui/Reveal";
 import { SparkleIcon } from "../ui/icons";
+import { claudiaScreenshots } from "@/lib/claudia-data";
 import styles from "./ClaudiaHero.module.css";
+
+/** A galeria só aparece quando houver print; sem ela, o botão "Ver telas" não tem pra onde ir. */
+const hasScreens = claudiaScreenshots.some((s) => s.src);
 
 export function ClaudiaHero() {
   return (
@@ -51,14 +55,17 @@ export function ClaudiaHero() {
                 >
                   Quero testar a Claudia
                 </ClaudiaButton>
-                <ClaudiaButton variant="ghost" size="lg" href="#telas">
-                  Ver telas do sistema
-                </ClaudiaButton>
+                {hasScreens && (
+                  <ClaudiaButton variant="ghost" size="lg" href="#telas">
+                    Ver telas do sistema
+                  </ClaudiaButton>
+                )}
               </div>
             </Reveal>
           </div>
           <Reveal delay={0.15} className={styles.visual}>
-            captura da plataforma
+            <Image src="/images/claudia/logo-mark.svg" alt="" width={160} height={160} />
+            <span className={styles.visualName}>Claudia</span>
           </Reveal>
         </div>
       </div>

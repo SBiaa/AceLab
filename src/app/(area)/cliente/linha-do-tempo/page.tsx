@@ -1,16 +1,16 @@
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
+import { Icon } from "@/components/area/icons";
 import { Card, EmptyState } from "@/components/area/ui";
 import { formatCompetencia, formatDate } from "@/lib/format";
 import { getLinhaDoTempo } from "@/server/dal-fase4";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
 
-const ICONE = { post: "📸", entrega: "✦", pedido: "✔" } as const;
+const ICONE = { post: "post", entrega: "entrega", pedido: "check" } as const;
 
 export default async function LinhaDoTempoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const actor = await requireCliente();
   const { empresa } = await searchParams;
-  const { atual, lista } = await getEmpresaAtual(actor, empresa);
+  const { atual } = await getEmpresaAtual(actor, empresa);
   if (!atual) {
     return (
       <Card>
@@ -30,11 +30,10 @@ export default async function LinhaDoTempoPage({ searchParams }: { searchParams:
       <div className="a-stack">
         <h1>O que a Ace fez por você</h1>
         <p className="a-muted">Tudo o que foi publicado, entregue e resolvido, em ordem.</p>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/linha-do-tempo" />
       </div>
       {eventos.length === 0 ? (
         <Card>
-          <EmptyState>Sua linha do tempo começa com a primeira entrega ✦</EmptyState>
+          <EmptyState>Sua linha do tempo começa com a primeira entrega</EmptyState>
         </Card>
       ) : (
         [...meses].map(([mes, lista]) => (
@@ -44,8 +43,8 @@ export default async function LinhaDoTempoPage({ searchParams }: { searchParams:
               <ol className="a-list">
                 {lista.map((e) => (
                   <li key={e.id} className="a-item" style={{ justifyContent: "flex-start", gap: 14 }}>
-                    <span aria-hidden="true" style={{ fontSize: "1.3rem", lineHeight: 1.2 }}>
-                      {ICONE[e.origem]}
+                    <span aria-hidden="true" style={{ flex: "none", width: 36, height: 36, borderRadius: "50%", background: "var(--a-plum-soft)", color: "var(--a-plum)", display: "grid", placeItems: "center" }}>
+                      <Icon name={ICONE[e.origem]} size={18} />
                     </span>
                     <div>
                       <strong>{e.titulo}</strong>

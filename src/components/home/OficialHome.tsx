@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { whatsappLink } from "@/lib/data";
 import { fraunces, poppins } from "@/lib/fonts";
@@ -20,13 +21,13 @@ const AREAS: { glyph: Suit; label: string }[] = [
 
 const SERVICES: { glyph: Suit; title: string; desc: string; cta: string; href: string }[] = [
   { glyph: "♠", title: "Identidade visual", desc: "Logo, cores e manual pra sua marca ser lembrada.", cta: "Ver projetos", href: "#jogadas" },
-  { glyph: "♥", title: "Social media", desc: "Conteúdo com estratégia, todo mês, sem você se preocupar.", cta: "Conhecer os planos", href: "/social-media" },
-  { glyph: "♦", title: "Tráfego pago", desc: "Anúncios no Instagram e no Google pra trazer cliente de verdade.", cta: "Saiba mais", href: "/comecar" },
-  { glyph: "♣", title: "Sites e landing pages", desc: "Páginas rápidas, bonitas e feitas pra vender.", cta: "Ver sites", href: "#jogadas" },
-  { glyph: "♠", title: "Sistemas sob medida", desc: "Agendamento, cadastro, controle e CRM pro seu jeito de trabalhar.", cta: "Ver sistemas", href: "/conecta" },
-  { glyph: "♥", title: "Foto e vídeo", desc: "Produtos, ambiente, eventos e reels com cara profissional.", cta: "Ver portfólio", href: "#jogadas" },
-  { glyph: "♦", title: "Impressos", desc: "Cartão, panfleto, cardápio, cartaz e fachada.", cta: "Ver kits", href: "/comecar" },
-  { glyph: "♣", title: "Loja no marketplace", desc: "Cadastro, manutenção e anúncios no Mercado Livre, Shopee e Nuvemshop.", cta: "Ver planos", href: "/marketplace" },
+  { glyph: "♥", title: "Social media", desc: "Seu Instagram postando toda semana, com estratégia, sem você precisar abrir o app.", cta: "Conhecer os planos", href: "/social-media" },
+  { glyph: "♦", title: "Tráfego pago", desc: "Anúncios no Instagram e no Google que levam cliente direto pro seu WhatsApp.", cta: "Pedir orçamento", href: "/comecar" },
+  { glyph: "♣", title: "Sites e landing pages", desc: "Um site que aparece no Google e transforma visita em conversa no WhatsApp.", cta: "Ver sites", href: "#jogadas" },
+  { glyph: "♠", title: "Sistemas sob medida", desc: "Agendamento, cadastro e controle no seu jeito de trabalhar. Chega de planilha e caderninho.", cta: "Ver sistemas", href: "/conecta" },
+  { glyph: "♥", title: "Foto e vídeo", desc: "Foto de produto e reels que fazem o seu negócio parecer do tamanho que ele merece.", cta: "Ver portfólio", href: "#jogadas" },
+  { glyph: "♦", title: "Impressos", desc: "Cardápio, fachada, cartaz e cartão que fazem quem passa na rua entrar.", cta: "Pedir orçamento", href: "/comecar" },
+  { glyph: "♣", title: "Loja no marketplace", desc: "Seus produtos vendendo no Mercado Livre, Shopee e Nuvemshop, sem você ficar atualizando plataforma.", cta: "Ver planos", href: "/marketplace" },
 ];
 
 const SUITS: { glyph: Suit; title: string; desc: string }[] = [
@@ -36,13 +37,50 @@ const SUITS: { glyph: Suit; title: string; desc: string }[] = [
   { glyph: "♣", title: "Tecnologia", desc: "Site, landing page e sistemas pra organizar o seu negócio." },
 ];
 
-const WORK = [
-  { title: "Novo Millenium", tag: "Identidade", href: "/trabalhos/novo-millenium", bg: NOITE, star: "#F66F8A" },
-  { title: "Claudia", tag: "Identidade", href: "/claudia", bg: "#6115AC", star: "#fff" },
-  { title: "Conecta, sistema de gestão", tag: "Sistema", href: "/conecta", bg: "#CEB0E8", star: NOITE },
+/** Capa de cada case: a marca do próprio projeto, nas cores dele. */
+const WORK: { title: string; tag: string; href: string; bg: string; cover: React.ReactNode }[] = [
+  {
+    title: "Novo Millenium",
+    tag: "Identidade",
+    href: "/trabalhos/novo-millenium",
+    bg: NEVOA,
+    cover: (
+      <Image
+        src="/images/work/novo-millenium/logo-novo-millenium.png"
+        alt=""
+        width={2230}
+        height={652}
+        sizes="240px"
+        style={{ width: "72%", height: "auto" }}
+      />
+    ),
+  },
+  {
+    title: "Claudia",
+    tag: "Sistema",
+    href: "/claudia",
+    bg: "#FFF3E0",
+    cover: <Image src="/images/claudia/logo-mark.svg" alt="" width={120} height={120} />,
+  },
+  {
+    title: "Conecta, sistema de gestão",
+    tag: "Sistema",
+    href: "/conecta",
+    bg: "#136F83",
+    cover: (
+      <span className={s.workMark} aria-hidden="true">
+        C
+      </span>
+    ),
+  },
 ];
 
-const SOON = ["Sistema da ONG", "Vídeos da campanha", "As lojas", "O casamento de novembro", "Clientes fundadores"];
+/**
+ * Foto da seção "Sobre". Enquanto for `null`, o card mostra só o texto
+ * (sem o quadro "[FOTO DA BIA]"). Pra ativar: salvar a foto em
+ * public/images/opcao-c/ e colocar o caminho aqui, ex. "/images/opcao-c/bia.jpg".
+ */
+const BIA_PHOTO: string | null = null;
 
 const AUDIENCE = ["Lanchonetes", "Restaurantes", "Barbearias", "Academias", "Comércios locais"];
 
@@ -69,17 +107,23 @@ export function OficialHome() {
               </Item>
               <Item>
               <p className={s.heroSub}>
-                Design, conteúdo, tráfego, foto, site e sistema. Tudo que o seu negócio precisa pra aparecer e vender,
-                num lugar só.
+                Sua marca, suas redes e seu site cuidados num lugar só, pra você voltar a cuidar do balcão. Mais
+                cliente chegando, sem precisar contratar uma equipe.
               </p>
               </Item>
               <Item className={s.actions}>
-                <a href="#cartas" className={`${s.btn} ${s.btnP}`}>
-                  Ver o que a gente faz
-                </a>
+                <Link href="/social-media" className={`${s.btn} ${s.btnP}`}>
+                  Ver planos a partir de R$ 500
+                </Link>
                 <a href={whatsappLink} className={`${s.btn} ${s.btnO}`} target="_blank" rel="noopener noreferrer">
                   Chamar no WhatsApp
                 </a>
+              </Item>
+              <Item>
+                <p className={s.heroNote}>
+                  Resposta em até 24 horas. Não sabe por onde começar?{" "}
+                  <Link href="/raio-x">Faça o Raio-X grátis do seu negócio →</Link>
+                </p>
               </Item>
             </Stagger>
 
@@ -164,8 +208,9 @@ export function OficialHome() {
             <span className={`${s.tag} ${s.tagDark}`}>o que a gente faz</span>
             <h2 className={`${s.serif} ${s.h2} ${s.h2Center}`}>O ás de todos os naipes.</h2>
             <p className={s.leadCenter}>
-              Contratar alguém só pra isso custa salário, encargos e treinamento. Com a Ace você tem estratégia, design e
-              tecnologia trabalhando junto, por uma fração disso.
+              Um social media de carteira assinada custa salário, encargos e treinamento, e ainda não faz site, foto
+              nem sistema. Na Ace os planos começam em <strong>R$ 500 por mês</strong>, sem fidelidade, com estratégia,
+              design e tecnologia trabalhando junto.
             </p>
           </FadeUp>
           <Stagger className={s.suits} stagger={0.15} delay={0.2}>
@@ -199,7 +244,7 @@ export function OficialHome() {
               <Item key={w.title} className={s.workItem}>
               <Link href={w.href} className={s.workCard}>
                 <div className={s.workCover} style={{ background: w.bg }}>
-                  <Star fill={w.star} size={72} />
+                  {w.cover}
                 </div>
                 <div className={s.workBody}>
                   <span className={`${s.tag} ${s.tagNevoa}`}>{w.tag}</span>
@@ -207,13 +252,6 @@ export function OficialHome() {
                   <span className={s.workGo}>Ver projeto →</span>
                 </div>
               </Link>
-              </Item>
-            ))}
-          </Stagger>
-          <Stagger as="ul" className={s.soon} stagger={0.06}>
-            {SOON.map((t) => (
-              <Item as="li" key={t}>
-                {t} <span className={`${s.tag} ${s.tagPink} ${s.tagXs}`}>em breve</span>
               </Item>
             ))}
           </Stagger>
@@ -248,11 +286,14 @@ export function OficialHome() {
             </FadeUp>
           </div>
 
-          <GrowIn className={s.about}>
-            <div className={s.aboutPhoto}>
-              <Star fill="#F66F8A" size={60} />
-              <span>[FOTO DA BIA]</span>
-            </div>
+          <GrowIn className={`${s.about} ${BIA_PHOTO ? "" : s.aboutNoPhoto}`}>
+            {BIA_PHOTO ? (
+              <div className={s.aboutPhoto}>
+                <Image src={BIA_PHOTO} alt="Bia, fundadora da Ace" fill sizes="360px" className={s.aboutImg} />
+              </div>
+            ) : (
+              <Star fill="#F66F8A" className={s.aboutStar} />
+            )}
             <div className={s.aboutCopy}>
               <span className={`${s.tag} ${s.tagPink}`}>sobre</span>
               <h2 className={`${s.serif} ${s.h2Sm}`}>Prazer, eu sou a Bia.</h2>

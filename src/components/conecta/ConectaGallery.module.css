@@ -93,3 +93,13 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.itemImage {
+  object-fit: cover;
+}
+
+.lightboxImage {
+  max-width: min(80vw, 420px);
+  max-height: 80vh;
+  border-radius: var(--cc-radius-lg);
+}

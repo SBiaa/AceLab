@@ -114,6 +114,40 @@ export type CampanhaView = Campanha & {
   custoPorResultadoCentavos: number | null;
 };
 
+/** Pessoas alcançadas por mês nos últimos `n` meses até a competência (para o gráfico do relatório). */
+export async function getAlcancePorMes(
+  db: Db,
+  actor: Actor,
+  empresaId: string,
+  competencia: string,
+  n = 6
+): Promise<{ competencia: string; alcance: number; posts: number }[]> {
+  await assertEmpresaAcesso(db, actor, empresaId);
+  const meses: string[] = [competencia];
+  for (let i = 1; i < n; i++) meses.unshift(mesAnterior(meses[0]));
+  const rows = await db
+    .select()
+    .from(posts)
+    .where(
+      and(
+        eq(posts.empresaId, empresaId),
+        eq(posts.status, "publicado"),
+        gte(posts.dataPublicada, meses[0]),
+        lt(posts.dataPublicada, proximoMes(competencia))
+      )
+    );
+  const m = await ultimasMetricasDePosts(db, rows.map((p) => p.id));
+  const porMes = new Map(meses.map((c) => [c, { competencia: c, alcance: 0, posts: 0 }]));
+  for (const p of rows) {
+    const k = `${p.dataPublicada!.slice(0, 7)}-01`;
+    const alvo = porMes.get(k);
+    if (!alvo) continue;
+    alvo.posts++;
+    alvo.alcance += m.get(p.id)?.alcance ?? 0;
+  }
+  return [...porMes.values()];
+}
+
 export async function comMetricasDeCampanha(db: Db, rows: Campanha[]): Promise<CampanhaView[]> {
   const ids = rows.map((c) => c.id);
   const latest = new Map<string, CampanhaMetrica>();

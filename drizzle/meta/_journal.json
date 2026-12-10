@@ -50,6 +50,13 @@
       "when": 1796838852898,
       "tag": "0006_senha_login",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796907075781,
+      "tag": "0007_blog_artigos",
+      "breakpoints": true
     }
   ]
 }

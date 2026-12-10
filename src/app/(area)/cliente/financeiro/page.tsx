@@ -1,15 +1,16 @@
+import QRCode from "qrcode";
 import { getOrm } from "@/db";
 import { CopyPixButton } from "@/components/area/CopyPixButton";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
-import { Card, EmptyState, FATURA_PILL, StatusPill } from "@/components/area/ui";
+import { Card, EmptyState, FATURA_PILL, PageHeader, StatusPill } from "@/components/area/ui";
 import { formatBRL, formatCompetencia, formatDate } from "@/lib/format";
-import { getContratoUrl, listFaturasDaEmpresa } from "@/server/dal";
+import { whatsappAceLink } from "@/lib/plano-itens";
+import { getContratoUrl, listFaturasDaEmpresa, proximaFatura } from "@/server/dal";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
 
 export default async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const actor = await requireCliente();
   const { empresa } = await searchParams;
-  const { atual, lista } = await getEmpresaAtual(actor, empresa);
+  const { atual } = await getEmpresaAtual(actor, empresa);
   if (!atual) {
     return (
       <Card>
@@ -19,57 +20,111 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
   }
 
   const db = getOrm();
-  const [faturas, contrato] = await Promise.all([
-    listFaturasDaEmpresa(db, actor, atual.id),
-    getContratoUrl(db, actor, atual.id),
-  ]);
+  const [faturas, contrato] = await Promise.all([listFaturasDaEmpresa(db, actor, atual.id), getContratoUrl(db, actor, atual.id)]);
+  const emAberto = faturas.filter((f) => f.status === "pendente" || f.status === "atrasada");
+  const destaque = proximaFatura(faturas);
+  const outrasAbertas = emAberto.filter((f) => f.id !== destaque?.id);
+  const historico = faturas.filter((f) => f.status === "paga" || f.status === "cancelada");
+  const qr = destaque?.pixCopiaCola ? await QRCode.toDataURL(destaque.pixCopiaCola, { margin: 1, width: 360, color: { dark: "#32045b" } }) : null;
 
   return (
     <>
-      <div className="a-stack">
-        <h1>Financeiro</h1>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/financeiro" />
-      </div>
+      <PageHeader titulo="Financeiro" sub="Suas faturas, o PIX para pagar e o seu contrato." />
 
-      <Card>
-        <div className="a-stack">
-          <h2>Suas faturas</h2>
-          {faturas.length === 0 ? (
-            <EmptyState>Ainda não há faturas por aqui. Quando a primeira sair, ela aparece nesta tela ✦</EmptyState>
-          ) : (
+      {destaque ? (
+        <Card>
+          <div className="a-pix">
+            <div className="a-stack">
+              <div className="a-row" style={{ justifyContent: "flex-start" }}>
+                <span className="a-label a-cap">{formatCompetencia(destaque.competencia)}</span>
+                <StatusPill tone={FATURA_PILL[destaque.status].tone}>{FATURA_PILL[destaque.status].label}</StatusPill>
+              </div>
+              <p className="a-stat-v" style={{ fontSize: "2.4rem" }}>
+                {formatBRL(destaque.valorCentavos)}
+              </p>
+              <p className={destaque.status === "atrasada" ? "" : "a-muted"} style={destaque.status === "atrasada" ? { color: "var(--a-crimson)", fontWeight: 600 } : undefined}>
+                {destaque.status === "atrasada" ? "Venceu em " : "Vence em "}
+                {formatDate(destaque.vencimento)} · {destaque.descricao}
+              </p>
+              {destaque.pixCopiaCola ? (
+                <>
+                  <ol className="a-hint" style={{ margin: 0, paddingLeft: 18 }}>
+                    <li>No celular: toque em “Copiar PIX” e cole no app do seu banco.</li>
+                    <li>No computador: aponte a câmera do app do banco para o QR Code.</li>
+                  </ol>
+                  <div>
+                    <CopyPixButton code={destaque.pixCopiaCola} />
+                  </div>
+                </>
+              ) : (
+                <p className="a-msg wait">
+                  O PIX desta fatura ainda não foi gerado.{" "}
+                  <a href={whatsappAceLink(`Oi, Ace! Preciso do PIX da fatura de ${formatCompetencia(destaque.competencia)} da ${atual.nome}.`)} target="_blank" rel="noopener noreferrer">
+                    Pedir pelo WhatsApp
+                  </a>
+                </p>
+              )}
+            </div>
+            {qr && (
+              <div className="a-qr">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qr} alt={`QR Code do PIX de ${formatBRL(destaque.valorCentavos)}`} />
+              </div>
+            )}
+          </div>
+        </Card>
+      ) : (
+        <Card soft>
+          <EmptyState>Nenhuma fatura em aberto. Tudo em dia por aqui — obrigada!</EmptyState>
+        </Card>
+      )}
+
+      {outrasAbertas.length > 0 && (
+        <Card>
+          <div className="a-stack">
+            <h2>Outras faturas em aberto</h2>
             <ul className="a-list">
-              {faturas.map((f) => {
-                const pill = FATURA_PILL[f.status];
-                const emAberto = f.status === "pendente" || f.status === "atrasada";
-                return (
-                  <li key={f.id} className="a-item" style={{ display: "block" }}>
-                    <div className="a-row">
-                      <strong className="a-cap">{formatCompetencia(f.competencia)}</strong>
-                      <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+              {outrasAbertas.map((f) => (
+                <li key={f.id} className="a-item" style={{ display: "block" }}>
+                  <div className="a-row">
+                    <strong className="a-cap">{formatCompetencia(f.competencia)}</strong>
+                    <StatusPill tone={FATURA_PILL[f.status].tone}>{FATURA_PILL[f.status].label}</StatusPill>
+                  </div>
+                  <p className="a-muted">
+                    {formatBRL(f.valorCentavos)} · vence em {formatDate(f.vencimento)}
+                  </p>
+                  {f.pixCopiaCola && (
+                    <div style={{ marginTop: 8 }}>
+                      <CopyPixButton code={f.pixCopiaCola} />
                     </div>
-                    <p className="a-muted">
-                      {f.descricao} · {formatBRL(f.valorCentavos)}
-                    </p>
-                    <p className="a-hint">
-                      {f.status === "paga" ? `Paga em ${formatDate(f.pagoEm)}` : `Vence em ${formatDate(f.vencimento)}`}
-                    </p>
-                    {emAberto && f.pixCopiaCola && (
-                      <div style={{ marginTop: 10 }}>
-                        <CopyPixButton code={f.pixCopiaCola} />
-                      </div>
-                    )}
-                    {emAberto && !f.pixCopiaCola && (
-                      <p className="a-hint" style={{ marginTop: 10 }}>
-                        O PIX desta fatura ainda não foi gerado. Chama a gente no WhatsApp que enviamos.
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
+                  )}
+                </li>
+              ))}
             </ul>
-          )}
-        </div>
-      </Card>
+          </div>
+        </Card>
+      )}
+
+      {historico.length > 0 && (
+        <Card>
+          <details className="a-det">
+            <summary>Histórico de faturas ({historico.length})</summary>
+            <ul className="a-list" style={{ marginTop: 8 }}>
+              {historico.map((f) => (
+                <li key={f.id} className="a-item">
+                  <div>
+                    <strong className="a-cap">{formatCompetencia(f.competencia)}</strong>
+                    <p className="a-hint">
+                      {formatBRL(f.valorCentavos)} · {f.status === "paga" ? `paga em ${formatDate(f.pagoEm)}` : f.descricao}
+                    </p>
+                  </div>
+                  <StatusPill tone={FATURA_PILL[f.status].tone}>{FATURA_PILL[f.status].label}</StatusPill>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </Card>
+      )}
 
       <Card soft>
         <div className="a-row">

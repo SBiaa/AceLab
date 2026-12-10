@@ -36,7 +36,6 @@ export function ConectaPhilosophy() {
         </Reveal>
         <Reveal delay={0.15} className={styles.visual}>
           <HeartIcon width={110} height={110} className={styles.heartIcon} />
-          <p className={styles.visualLabel}>Prints da tela de saúde em breve ↓</p>
         </Reveal>
       </div>
     </div>

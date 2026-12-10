@@ -1,14 +1,15 @@
 import { headers } from "next/headers";
 import { getOrm } from "@/db";
-import { EmpresaSwitch } from "@/components/area/EmpresaSwitch";
 import { MesNav } from "@/components/area/MesNav";
 import { Msg } from "@/components/area/Msg";
 import { PrintButton } from "@/components/area/PrintButton";
-import { Card, EmptyState, ProgressBar } from "@/components/area/ui";
+import { BarrasMensais } from "@/components/area/BarrasMensais";
+import { Card, Delta, EmptyState, ProgressBar, StatTile } from "@/components/area/ui";
 import { competenciaDoParam, formatBRL, formatCompetencia, formatDate, formatNumero } from "@/lib/format";
 import { frasesDeResultado } from "@/lib/campanha-texto";
 import { TIPO_LABEL } from "@/lib/plano-itens";
 import { getRelatorio } from "@/server/dal-aprovacao";
+import { getAlcancePorMes } from "@/server/dal-conteudo";
 import { getEmpresaAtual, requireCliente } from "@/server/session";
 import { salvarComentarioRelatorio } from "../../admin/actions-fase3";
 
@@ -29,7 +30,7 @@ export default async function RelatorioPage({
     );
   }
   const competencia = competenciaDoParam(mes);
-  const r = await getRelatorio(getOrm(), actor, atual.id, competencia);
+  const [r, serie] = await Promise.all([getRelatorio(getOrm(), actor, atual.id, competencia), getAlcancePorMes(getOrm(), actor, atual.id, competencia)]);
   const extra = lista.length > 1 ? `&empresa=${atual.id}` : "";
 
   const h = await headers();
@@ -44,7 +45,6 @@ export default async function RelatorioPage({
     <>
       <div className="a-stack no-print">
         <h1>Relatório do mês</h1>
-        <EmpresaSwitch lista={lista} atualId={atual.id} base="/cliente/relatorio" />
         <MesNav base="/cliente/relatorio" competencia={competencia} extra={extra} />
         <div className="a-row" style={{ justifyContent: "flex-start", gap: 8 }}>
           <PrintButton />
@@ -92,24 +92,13 @@ export default async function RelatorioPage({
             ) : (
               <>
                 <div className="a-grid c3">
-                  <div>
-                    <span className="a-label">Posts publicados</span>
-                    <p className="a-big">{r.resumo.totalPosts}</p>
-                  </div>
-                  <div>
-                    <span className="a-label">Pessoas alcançadas</span>
-                    <p className="a-big">{formatNumero(r.resumo.totalAlcancado)}</p>
-                    <p className="a-hint">
-                      {r.resumo.variacaoPct === null
-                        ? "Sem mês anterior para comparar"
-                        : r.resumo.variacaoPct >= 0
-                          ? `${r.resumo.variacaoPct}% a mais que no mês passado`
-                          : `${Math.abs(r.resumo.variacaoPct)}% a menos que no mês passado`}
-                    </p>
-                  </div>
-                  <div>
+                  <StatTile label="Posts publicados" value={r.resumo.totalPosts} />
+                  <StatTile label="Pessoas alcançadas" value={formatNumero(r.resumo.totalAlcancado)}>
+                    <Delta pct={r.resumo.variacaoPct} />
+                  </StatTile>
+                  <div className="a-stat">
                     <span className="a-label">O que mais funcionou</span>
-                    <p>{r.resumo.melhorPost?.titulo ?? "—"}</p>
+                    <p style={{ fontWeight: 600 }}>{r.resumo.melhorPost?.titulo ?? "—"}</p>
                     {r.resumo.melhorPost && <p className="a-hint">{formatNumero(r.resumo.melhorPost.metrica?.alcance ?? 0)} pessoas alcançadas</p>}
                   </div>
                 </div>
@@ -118,6 +107,15 @@ export default async function RelatorioPage({
             )}
           </div>
         </Card>
+
+        {serie.some((m) => m.alcance > 0) && (
+          <Card>
+            <div className="a-stack">
+              <h2>Pessoas alcançadas nos últimos 6 meses</h2>
+              <BarrasMensais dados={serie} titulo="Pessoas alcançadas por mês" />
+            </div>
+          </Card>
+        )}
 
         {countables.length > 0 && (
           <Card>

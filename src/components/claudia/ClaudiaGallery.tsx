@@ -7,9 +7,14 @@ import { Reveal, RevealGroup, RevealItem } from "../ui/Reveal";
 import { claudiaScreenshots } from "@/lib/claudia-data";
 import styles from "./ClaudiaGallery.module.css";
 
+/** Só as telas que já têm print. Sem nenhuma, a seção inteira some. */
+const shots = claudiaScreenshots.filter((s) => s.src);
+
 export function ClaudiaGallery() {
   const [open, setOpen] = useState<number | null>(null);
-  const active = open !== null ? claudiaScreenshots[open] : null;
+  const active = open !== null ? shots[open] : null;
+
+  if (shots.length === 0) return null;
 
   return (
     <div className={styles.wrap} id="telas">
@@ -23,7 +28,7 @@ export function ClaudiaGallery() {
           </p>
         </Reveal>
         <RevealGroup className={styles.grid}>
-          {claudiaScreenshots.map((shot, i) => (
+          {shots.map((shot, i) => (
             <RevealItem key={shot.label}>
               <div className={styles.item} onClick={() => setOpen(i)}>
                 {shot.src ? (

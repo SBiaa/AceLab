@@ -93,6 +93,17 @@
   font-size: 14px;
 }
 
+.visual {
+  flex-direction: column;
+  gap: 12px;
+}
+.visualName {
+  font-family: var(--cd-font-display);
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--cd-text-heading);
+}
+
 @media (max-width: 860px) {
   .grid {
     flex-direction: column;

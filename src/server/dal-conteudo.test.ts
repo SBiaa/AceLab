@@ -7,7 +7,7 @@ import { inArray } from "drizzle-orm";
 import { createDb } from "@/db";
 import { campanhaMetricas, campanhas, empresaUsuarios, empresas, postMetricas, posts, usuarios } from "@/db/schema";
 import { AcessoNegadoError, usoDoMes, type Actor } from "./dal";
-import { calcularResumo, getPost, listCampanhas, listPostsPublicados, mesAnterior, type PostComMetrica } from "./dal-conteudo";
+import { calcularResumo, getAlcancePorMes, getPost, listCampanhas, listPostsPublicados, mesAnterior, type PostComMetrica } from "./dal-conteudo";
 
 const url = process.env.TEST_DATABASE_URL;
 const suite = url ? describe : describe.skip;
@@ -85,6 +85,14 @@ suite("conteúdo: isolamento e cálculos", () => {
     expect(uso.get("post_feed")).toBe(2); // feed + carrossel (rascunho não conta)
     expect(uso.get("story")).toBe(1);
     expect(uso.get("reels")).toBeUndefined();
+  });
+
+  it("alcance por mês: últimos meses em ordem, só publicados, com isolamento", async () => {
+    const serie = await getAlcancePorMes(db, a, empA, "2026-04-01", 3);
+    expect(serie.map((m) => m.competencia)).toEqual(["2026-02-01", "2026-03-01", "2026-04-01"]);
+    expect(serie[1]).toEqual({ competencia: "2026-03-01", alcance: 250, posts: 3 });
+    expect(serie[2].posts).toBe(0);
+    await expect(getAlcancePorMes(db, a, empB, MES)).rejects.toBeInstanceOf(AcessoNegadoError);
   });
 
   it("cliente B enxerga a própria campanha com custo por resultado", async () => {

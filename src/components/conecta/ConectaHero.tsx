@@ -4,7 +4,11 @@ import { ConectaButton } from "./ui/ConectaButton";
 import { Reveal } from "../ui/Reveal";
 import { SparkleIcon } from "../ui/icons";
 import { whatsappLink } from "@/lib/data";
+import { conectaScreenshots } from "@/lib/conecta-data";
 import styles from "./ConectaHero.module.css";
+
+/** A galeria só aparece quando houver print; sem ela, o botão "Ver telas" não tem pra onde ir. */
+const hasScreens = conectaScreenshots.some((s) => s.src);
 
 export function ConectaHero() {
   return (
@@ -44,22 +48,38 @@ export function ConectaHero() {
             </Reveal>
             <Reveal delay={0.24}>
               <div className={styles.actions}>
-                <ConectaButton
-                  variant="primary"
-                  size="lg"
-                  href="#telas"
-                  icon={<SparkleIcon width={18} height={18} />}
-                >
-                  Ver telas do sistema
-                </ConectaButton>
-                <ConectaButton variant="ghost" size="lg" href="#quero-um-sistema">
-                  Quero um sistema assim
-                </ConectaButton>
+                {hasScreens ? (
+                  <>
+                    <ConectaButton
+                      variant="primary"
+                      size="lg"
+                      href="#telas"
+                      icon={<SparkleIcon width={18} height={18} />}
+                    >
+                      Ver telas do sistema
+                    </ConectaButton>
+                    <ConectaButton variant="ghost" size="lg" href="#quero-um-sistema">
+                      Quero um sistema assim
+                    </ConectaButton>
+                  </>
+                ) : (
+                  <ConectaButton
+                    variant="primary"
+                    size="lg"
+                    href="#quero-um-sistema"
+                    icon={<SparkleIcon width={18} height={18} />}
+                  >
+                    Quero um sistema assim
+                  </ConectaButton>
+                )}
               </div>
             </Reveal>
           </div>
           <Reveal delay={0.15} className={styles.visual}>
-            captura da plataforma
+            <span className={styles.visualMark} aria-hidden="true">
+              C
+            </span>
+            <span className={styles.visualName}>Conecta</span>
           </Reveal>
         </div>
       </div>

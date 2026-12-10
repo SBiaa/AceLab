@@ -10,11 +10,13 @@ import { lerMeta } from "@/lib/metas";
 import { AcessoNegadoError, type Actor } from "./dal";
 import {
   agruparPorSemana,
+  desfazerResposta,
   getHistoricoDoPost,
   getMetasDoMes,
   getRelatorio,
   inicioDaSemana,
   listPostsParaAprovar,
+  listProximosPosts,
   responderPost,
 } from "./dal-aprovacao";
 
@@ -106,6 +108,32 @@ suite("aprovação, metas e relatório (banco)", () => {
 
   it("rascunho não pode ser aprovado pelo cliente", async () => {
     expect(await responderPost(db, a, postA3, "aprovou", null)).toEqual({ ok: false, motivo: "ja_respondido" });
+  });
+
+  it("desfazer devolve o post para aprovação e apaga a resposta", async () => {
+    await expect(desfazerResposta(db, b, postA1)).rejects.toBeInstanceOf(AcessoNegadoError);
+    const r = await desfazerResposta(db, a, postA1);
+    expect(r).toEqual({ ok: true, empresaId: empA });
+    const [p] = await db.select().from(posts).where(eq(posts.id, postA1));
+    expect(p.status).toBe("aguardando_aprovacao");
+    expect(await getHistoricoDoPost(db, a, postA1)).toHaveLength(0);
+    // nada para desfazer de novo
+    expect(await desfazerResposta(db, a, postA1)).toEqual({ ok: false, motivo: "fora_da_janela" });
+  });
+
+  it("desfazer não vale depois da janela nem se a Ace já agendou", async () => {
+    expect((await responderPost(db, a, postA1, "aprovou", null)).ok).toBe(true);
+    const depois = new Date(Date.now() + 16 * 60_000);
+    expect(await desfazerResposta(db, a, postA1, depois)).toEqual({ ok: false, motivo: "fora_da_janela" });
+    await db.update(posts).set({ status: "agendado" }).where(eq(posts.id, postA1));
+    expect(await desfazerResposta(db, a, postA1)).toEqual({ ok: false, motivo: "fora_da_janela" });
+  });
+
+  it("agenda mostra só aprovados/agendados da própria empresa, a partir da data", async () => {
+    const prox = await listProximosPosts(db, a, empA, "2026-04-01");
+    expect(prox.map((p) => p.id)).toEqual([postA1]);
+    expect(await listProximosPosts(db, a, empA, "2026-05-01")).toHaveLength(0);
+    await expect(listProximosPosts(db, a, empB, "2026-04-01")).rejects.toBeInstanceOf(AcessoNegadoError);
   });
 
   it("metas e relatório respeitam o isolamento", async () => {
