@@ -39,6 +39,7 @@ export default async function ClienteLayout({ children }: { children: React.Reac
           ],
         },
         { href: "/cliente/pedidos", label: "Pedidos", icon: "pedidos" },
+        { href: "/comunidade", label: "Comunidade", curto: "Comunid.", icon: "comunidade" },
         {
           href: "/cliente/plano",
           label: "Minha conta",

@@ -220,3 +220,7 @@ details.a-det > summary { cursor: pointer; font-weight: 600; color: var(--a-plum
   .a-card.soft { background: #f3ecf8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .a-bar > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ───── Comunidade ───── */
+/* As opções só aparecem quando o tipo escolhido é enquete (sem JavaScript). */
+.c-novo:has(input[name="tipo"][value="relato"]:checked) .c-opcoes { display: none; }

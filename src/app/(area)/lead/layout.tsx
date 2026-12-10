@@ -17,6 +17,7 @@ export default async function LeadLayout({ children }: { children: React.ReactNo
       nav={[
         { href: "/lead", label: "Início" },
         { href: "/lead/kit", label: "Kit de avaliações" },
+        { href: "/comunidade", label: "Comunidade" },
       ]}
     >
       {children}

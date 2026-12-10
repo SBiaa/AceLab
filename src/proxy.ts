@@ -18,4 +18,4 @@ export function proxy(req: NextRequest) {
 }
 
 // /raio-x (formulário) e /raio-x/enviado são públicos; o resultado (/raio-x/<id>) exige login.
-export const config = { matcher: ["/cliente/:path*", "/admin/:path*", "/lead/:path*", "/raio-x/:id"] };
+export const config = { matcher: ["/cliente/:path*", "/admin/:path*", "/lead/:path*", "/comunidade/:path*", "/raio-x/:id"] };

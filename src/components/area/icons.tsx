@@ -15,6 +15,8 @@ const PATHS = {
   alerta: "M12 3 2 20h20L12 3Zm0 6v5m0 3h.01",
   calendario: "M4 6h16v14H4zM4 10h16M8 3v4m8-4v4",
   whatsapp: "M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z",
+  comunidade: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M21 20a5 5 0 0 0-4.5-5",
+  mais: "M12 5v14M5 12h14",
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -1,5 +1,6 @@
 import {
   date,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -532,3 +533,103 @@ export const artigos = pgTable("artigos", {
 });
 
 export type Artigo = typeof artigos.$inferSelect;
+
+// ───────────── Comunidade de membros (qualquer usuário logado) ─────────────
+
+export const tempoMercadoEnum = pgEnum("tempo_mercado", ["menos_1", "1_3", "3_5", "5_10", "mais_10"]);
+export const faixaFaturamentoEnum = pgEnum("faixa_faturamento", [
+  "ate_10k",
+  "10_30k",
+  "30_100k",
+  "100_300k",
+  "mais_300k",
+  "prefiro_nao",
+]);
+export const topicoTipoEnum = pgEnum("topico_tipo", ["enquete", "relato"]);
+export const topicoStatusEnum = pgEnum("topico_status", ["pendente", "publicado", "recusado", "arquivado"]);
+export const votoPosicaoEnum = pgEnum("voto_posicao", ["concordo", "discordo", "neutro"]);
+export const comentarioStatusEnum = pgEnum("comunidade_comentario_status", ["publicado", "oculto"]);
+
+/** Perfil público do membro. As tags servem para filtrar resultados; nunca aparecem ligadas a um voto individual. */
+export const perfisMembro = pgTable("perfis_membro", {
+  usuarioId: uuid("usuario_id")
+    .primaryKey()
+    .references(() => usuarios.id, { onDelete: "cascade" }),
+  apelido: text("apelido").notNull(),
+  nomeNegocio: text("nome_negocio"),
+  ramo: text("ramo").notNull(),
+  tempoMercado: tempoMercadoEnum("tempo_mercado").notNull(),
+  faturamento: faixaFaturamentoEnum("faturamento").notNull(),
+  canais: text("canais").array().notNull().default([]),
+  uf: text("uf"),
+  /** LGPD: quando aceitou o uso das tags em resultados agregados */
+  consentiuEm: timestamp("consentiu_em", { withTimezone: true }).notNull(),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const comunidadeTopicos = pgTable(
+  "comunidade_topicos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    autorId: uuid("autor_id").references(() => usuarios.id, { onDelete: "set null" }),
+    tipo: topicoTipoEnum("tipo").notNull(),
+    titulo: text("titulo").notNull(),
+    texto: text("texto"),
+    ramo: text("ramo"),
+    status: topicoStatusEnum("status").notNull().default("pendente"),
+    motivoRecusa: text("motivo_recusa"),
+    moderadoPor: uuid("moderado_por").references(() => usuarios.id, { onDelete: "set null" }),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+    publicadoEm: timestamp("publicado_em", { withTimezone: true }),
+  },
+  (t) => [index("comunidade_topicos_status_idx").on(t.status, t.publicadoEm)]
+);
+
+export const comunidadeOpcoes = pgTable("comunidade_opcoes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  topicoId: uuid("topico_id")
+    .notNull()
+    .references(() => comunidadeTopicos.id, { onDelete: "cascade" }),
+  texto: text("texto").notNull(),
+  ordem: integer("ordem").notNull(),
+});
+
+/** Um voto por pessoa por tópico (pode trocar). Enquete usa `opcaoId`; relato usa `posicao`. */
+export const comunidadeVotos = pgTable(
+  "comunidade_votos",
+  {
+    topicoId: uuid("topico_id")
+      .notNull()
+      .references(() => comunidadeTopicos.id, { onDelete: "cascade" }),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    opcaoId: uuid("opcao_id").references(() => comunidadeOpcoes.id, { onDelete: "cascade" }),
+    posicao: votoPosicaoEnum("posicao"),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.topicoId, t.usuarioId] })]
+);
+
+export const comunidadeComentarios = pgTable(
+  "comunidade_comentarios",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    topicoId: uuid("topico_id")
+      .notNull()
+      .references(() => comunidadeTopicos.id, { onDelete: "cascade" }),
+    autorId: uuid("autor_id").references(() => usuarios.id, { onDelete: "set null" }),
+    texto: text("texto").notNull(),
+    status: comentarioStatusEnum("status").notNull().default("publicado"),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("comunidade_comentarios_topico_idx").on(t.topicoId, t.criadoEm)]
+);
+
+export type PerfilMembro = typeof perfisMembro.$inferSelect;
+export type ComunidadeTopico = typeof comunidadeTopicos.$inferSelect;
+export type ComunidadeOpcao = typeof comunidadeOpcoes.$inferSelect;
+export type ComunidadeComentario = typeof comunidadeComentarios.$inferSelect;
+export type TempoMercado = (typeof tempoMercadoEnum.enumValues)[number];
+export type FaixaFaturamento = (typeof faixaFaturamentoEnum.enumValues)[number];
+export type VotoPosicao = (typeof votoPosicaoEnum.enumValues)[number];
