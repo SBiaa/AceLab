@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ConectaBadge } from "./ui/ConectaBadge";
 import { ConectaButton } from "./ui/ConectaButton";
-import { Reveal } from "../ui/Reveal";
+import { HeroIn } from "../ui/HeroIn";
 import { SparkleIcon } from "../ui/icons";
 import { whatsappLink } from "@/lib/data";
 import { conectaScreenshots } from "@/lib/conecta-data";
@@ -22,7 +22,7 @@ export function ConectaHero() {
           <Link href="/" className={styles.backLink}>
             ← site da Ace Lab
           </Link>
-          <ConectaButton variant="primary" size="sm" href={whatsappLink}>
+          <ConectaButton variant="ghost" size="sm" href={whatsappLink}>
             Falar com a Ace Lab
           </ConectaButton>
         </div>
@@ -31,22 +31,22 @@ export function ConectaHero() {
       <div className={styles.hero}>
         <div className={`container ${styles.grid}`}>
           <div className={styles.copy}>
-            <Reveal>
+            <HeroIn>
               <ConectaBadge tone="primary" star className={styles.badge}>
                 Sistema sob medida — em uso pela Novo Millenium
               </ConectaBadge>
-            </Reveal>
-            <Reveal delay={0.08}>
+            </HeroIn>
+            <HeroIn i={1}>
               <h1 className={styles.headline}>Uma ONG inteira, organizada em um sistema só.</h1>
-            </Reveal>
-            <Reveal delay={0.16}>
+            </HeroIn>
+            <HeroIn i={2}>
               <p className={styles.subhead}>
                 O Conecta junta matrículas, frequência, financeiro, saúde e feed social num painel
                 único — pensado pro público da melhor idade que a Novo Millenium atende no projeto
                 Viva Bem com Hidro.
               </p>
-            </Reveal>
-            <Reveal delay={0.24}>
+            </HeroIn>
+            <HeroIn i={3}>
               <div className={styles.actions}>
                 {hasScreens ? (
                   <>
@@ -73,14 +73,14 @@ export function ConectaHero() {
                   </ConectaButton>
                 )}
               </div>
-            </Reveal>
+            </HeroIn>
           </div>
-          <Reveal delay={0.15} className={styles.visual}>
+          <HeroIn i={2} className={styles.visual}>
             <span className={styles.visualMark} aria-hidden="true">
               C
             </span>
             <span className={styles.visualName}>Conecta</span>
-          </Reveal>
+          </HeroIn>
         </div>
       </div>
     </>

@@ -21,12 +21,12 @@
 
 .paper {
   background: var(--surface-card);
-  color: var(--text-body);
+  color: var(--color-text-body);
   border: 1px solid var(--border-subtle);
 }
 .subtle {
   background: var(--surface-subtle);
-  color: var(--text-body);
+  color: var(--color-text-body);
   border: 1px solid transparent;
 }
 .brand {

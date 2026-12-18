@@ -44,7 +44,6 @@ export default async function RelatorioPage({
   return (
     <>
       <div className="a-stack no-print">
-        <h1>Relatório do mês</h1>
         <MesNav base="/cliente/relatorio" competencia={competencia} extra={extra} />
         <div className="a-row" style={{ justifyContent: "flex-start", gap: 8 }}>
           <PrintButton />

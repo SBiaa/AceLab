@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { whatsappLink } from "@/lib/data";
 import { fraunces, poppins } from "@/lib/fonts";
 import { DrawLine, FadeUp, GrowIn, Item, MotionRoot, ScrollSlide, Stagger } from "./ScrollFx";
@@ -98,36 +99,31 @@ export function OficialHome() {
           <SiteNav />
 
           <div className={s.heroRow}>
-            <Stagger className={s.heroCopy} stagger={0.12}>
-              <Item>
-              <h1 className={`${s.serif} ${s.heroTitle}`}>
+            {/* Primeira dobra anima em CSS (classe hero-in): visível no primeiro paint, sem esperar hidratação. */}
+            <div className={s.heroCopy}>
+              <h1 className={`${s.serif} ${s.heroTitle} hero-in`}>
                 O ás do seu <em>negócio.</em>
                 <Star fill="#B81435" className={s.titleStar} />
               </h1>
-              </Item>
-              <Item>
-              <p className={s.heroSub}>
+              <p className={`${s.heroSub} hero-in`} style={{ "--i": 1 } as CSSProperties}>
                 Sua marca, suas redes e seu site cuidados num lugar só, pra você voltar a cuidar do balcão. Mais
                 cliente chegando, sem precisar contratar uma equipe.
               </p>
-              </Item>
-              <Item className={s.actions}>
+              <div className={`${s.actions} hero-in`} style={{ "--i": 2 } as CSSProperties}>
                 <Link href="/social-media" className={`${s.btn} ${s.btnP}`}>
                   Ver planos a partir de R$ 500
                 </Link>
                 <a href={whatsappLink} className={`${s.btn} ${s.btnO}`} target="_blank" rel="noopener noreferrer">
                   Chamar no WhatsApp
                 </a>
-              </Item>
-              <Item>
-                <p className={s.heroNote}>
-                  Resposta em até 24 horas. Não sabe por onde começar?{" "}
-                  <Link href="/raio-x">Faça o Raio-X grátis do seu negócio →</Link>
-                </p>
-              </Item>
-            </Stagger>
+              </div>
+              <p className={`${s.heroNote} hero-in`} style={{ "--i": 3 } as CSSProperties}>
+                Resposta em até 24 horas. Não sabe por onde começar?{" "}
+                <Link href="/raio-x">Faça o Raio-X grátis do seu negócio →</Link>
+              </p>
+            </div>
 
-            <FadeUp className={s.slotCard} delay={0.35} y={48}>
+            <div className={`${s.slotCard} hero-in`} style={{ "--i": 4 } as CSSProperties}>
               <span className={`${s.tag} ${s.tagPink}`}>serviços</span>
               <div className={`${s.slot} ${s.serif}`}>
                 <ul>
@@ -143,7 +139,7 @@ export function OficialHome() {
                   <div key={d} className={s.bar} style={{ animationDelay: `${d}s` }} />
                 ))}
               </div>
-            </FadeUp>
+            </div>
           </div>
         </div>
 

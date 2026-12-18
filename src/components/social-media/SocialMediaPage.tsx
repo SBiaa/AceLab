@@ -30,7 +30,7 @@ export function SocialMediaPage() {
           <SiteNav />
 
           <div className={s.heroRow}>
-            <FadeUp className={s.heroCopy} y={32}>
+            <div className={`${s.heroCopy} hero-in`}>
               <h1 className={`${s.serif} ${s.heroTitle}`} style={{ fontSize: "clamp(48px, 6.4vw, 92px)" }}>
                 Presença nas redes que gera <em>resultado</em> de verdade.
               </h1>
@@ -46,7 +46,7 @@ export function SocialMediaPage() {
                   Falar no WhatsApp
                 </a>
               </div>
-            </FadeUp>
+            </div>
           </div>
         </div>
       </header>

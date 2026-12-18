@@ -34,7 +34,7 @@ export function ArtigoForm({ action, artigo }: { action: (fd: FormData) => Promi
 
       <label className="a-field">
         Texto
-        <textarea name="conteudo" defaultValue={artigo?.conteudo ?? ""} rows={22} style={{ fontFamily: "ui-monospace, Consolas, monospace", fontSize: 14, lineHeight: 1.6 }} />
+        <textarea name="conteudo" defaultValue={artigo?.conteudo ?? ""} rows={22} style={{ fontFamily: "ui-monospace, Consolas, monospace", fontSize: 16, lineHeight: 1.6 }} />
         <span className="a-hint">{DICA_MARKDOWN}. Deixe uma linha em branco entre parágrafos.</span>
       </label>
 

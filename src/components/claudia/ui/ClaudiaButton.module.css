@@ -76,3 +76,13 @@
 .inverse:hover {
   box-shadow: var(--cd-shadow-md);
 }
+
+/* Rótulos longos ("Falar com a Ace Lab no WhatsApp") passavam da tela em 320px. */
+@media (max-width: 400px) {
+  .button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+}

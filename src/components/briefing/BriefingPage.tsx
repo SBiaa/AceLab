@@ -6,6 +6,7 @@ import { webFonts } from "@/lib/webFonts";
 import { ImagePlaceholder } from "../ui/ImagePlaceholder";
 import { Logo } from "../ui/Logo";
 import { Reveal } from "../ui/Reveal";
+import { HeroIn } from "../ui/HeroIn";
 import {
   CatIcon,
   FilmIcon,
@@ -60,7 +61,7 @@ export function BriefingPage({ briefing }: { briefing: Briefing }) {
         </Link>
       </div>
 
-      <Reveal>
+      <HeroIn>
         <div className={styles.hero} style={{ background: coverGradient }}>
           <p className={styles.heroEyebrow}>{briefing.eyebrow}</p>
           <h1 className={styles.heroTitle}>{briefing.title}</h1>
@@ -72,7 +73,7 @@ export function BriefingPage({ briefing }: { briefing: Briefing }) {
             </div>
           </div>
         </div>
-      </Reveal>
+      </HeroIn>
 
       <div className={styles.section}>
         <div className={styles.sectionInner}>

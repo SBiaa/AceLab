@@ -97,7 +97,7 @@
 
 .sectionLead {
   font-size: var(--text-body-lg);
-  color: var(--text-body);
+  color: var(--color-text-body);
   line-height: 1.6;
   max-width: 68ch;
   margin: -20px 0 var(--space-6);
@@ -125,7 +125,7 @@
 
 .aboutText {
   font-size: var(--text-body-lg);
-  color: var(--text-body);
+  color: var(--color-text-body);
   line-height: 1.6;
   margin: 0;
 }
@@ -288,7 +288,7 @@
 
 .iconCardLabel {
   font-size: var(--text-body-sm);
-  color: var(--text-body);
+  color: var(--color-text-body);
 }
 
 /* Padrao grafico */
@@ -364,7 +364,7 @@
 
 .subBrandDesc {
   font-size: var(--text-body-sm);
-  color: var(--text-body);
+  color: var(--color-text-body);
   line-height: 1.6;
   margin: 0 0 var(--space-4);
 }

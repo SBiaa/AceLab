@@ -37,7 +37,7 @@
   --red-100: #f7e5e7;
   /* Semantic aliases */
   --text-strong: var(--ink-900);
-  --text-body: var(--ink-700);
+  --color-text-body: var(--ink-700);
   --text-muted: var(--ink-500);
   --text-onbrand: var(--white);
   --text-brand: var(--plum-900);
@@ -165,16 +165,39 @@ html {
   scroll-margin-top: 88px;
 }
 
+/* clip (não hidden) não cria contêiner de rolagem, então position: sticky continua funcionando. */
 html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Entrada da primeira dobra em CSS puro: aparece no primeiro paint, sem esperar o JS hidratar.
+   Use class="hero-in" e style={{ "--i": n }} pra escalonar. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.hero-in {
+  animation: hero-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes hero-in-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .hero-in {
+    animation-name: hero-in-fade;
+  }
 }
 
 body {
   margin: 0;
   background: var(--surface-page);
-  color: var(--text-body);
+  color: var(--color-text-body);
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--leading-normal);
@@ -256,7 +279,7 @@ a {
 .bodyCopy {
   font-size: var(--text-body-lg);
   line-height: var(--leading-normal);
-  color: var(--text-body);
+  color: var(--color-text-body);
   margin: 0;
 }
 

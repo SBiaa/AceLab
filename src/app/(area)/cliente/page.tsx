@@ -86,7 +86,7 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
               <h2>{paraAprovar.length === 1 ? "1 post esperando o seu ok" : `${paraAprovar.length} posts esperando o seu ok`}</h2>
               <p className="a-muted">Nada vai ao ar sem a sua aprovação.</p>
             </div>
-            <Link href="/cliente/aprovacao" className="a-btn accent">
+            <Link href="/cliente/aprovacao" className={atrasada ? "a-btn ghost" : "a-btn accent"}>
               Ver e aprovar
             </Link>
           </div>
@@ -207,7 +207,7 @@ export default async function ClienteInicio({ searchParams }: { searchParams: Pr
                   <StatusPill tone={FATURA_PILL[proxima.status].tone}>{FATURA_PILL[proxima.status].label}</StatusPill>
                 </div>
                 <p className="a-muted">Vence em {formatDate(proxima.vencimento)}</p>
-                <Link href="/cliente/financeiro" className="a-btn sm" style={{ justifySelf: "start" }}>
+                <Link href="/cliente/financeiro" className="a-btn ghost sm" style={{ justifySelf: "start" }}>
                   Pagar com PIX
                 </Link>
               </>

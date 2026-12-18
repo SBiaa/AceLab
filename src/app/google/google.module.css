@@ -47,8 +47,8 @@
 .checks { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--muted); }
 .checks span { display: flex; align-items: center; gap: 8px; }
 
-.phoneCol { flex: 1 1 300px; display: flex; justify-content: center; }
-.phone { position: relative; width: 300px; height: 560px; border-radius: 44px; background: var(--plum); padding: 12px; box-sizing: border-box; }
+.phoneCol { flex: 1 1 300px; min-width: 0; display: flex; justify-content: center; }
+.phone { position: relative; width: min(300px, 100%); aspect-ratio: 300 / 560; border-radius: 44px; background: var(--plum); padding: 12px; box-sizing: border-box; }
 .screen { width: 100%; height: 100%; border-radius: 34px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
 .search { padding: 18px 16px 10px; border-bottom: 1px solid var(--mist); }
 .searchBar { height: 36px; border-radius: 18px; background: var(--mist); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; color: var(--muted); }
@@ -81,7 +81,7 @@
 .featCard h3 { margin: 0; font-size: 22px; }
 .featCard ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 22px; color: var(--muted); }
 
-.plans { width: 100%; max-width: 920px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin: 0 auto; }
+.plans { width: 100%; max-width: 920px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; margin: 0 auto; }
 .plan { background: var(--mist); border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 20px; position: relative; }
 .planDark { background: var(--plum); color: #fff; }
 .planName { font-size: 26px; }
@@ -100,7 +100,7 @@
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip { padding: 10px 16px; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 500; }
 .chipDark { background: var(--plum); color: #fff; }
-.works { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.works { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
 .work { text-decoration: none; display: flex; flex-direction: column; gap: 14px; }
 .workImg { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; border-radius: 24px; display: block; background: #fff; transition: transform .2s; }
 .work:hover .workImg { transform: translateY(-3px); }

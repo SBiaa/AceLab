@@ -122,3 +122,18 @@
     gap: 12px;
   }
 }
+
+/* Em telas estreitas a marca, o link de volta e o botão não cabem numa linha:
+   o link de volta sai e o botão fica à direita da marca. O logo da Ace no rodapé ainda leva ao site. */
+@media (max-width: 520px) {
+  .nav {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .navRight {
+    gap: 12px;
+  }
+  .backLink {
+    display: none;
+  }
+}

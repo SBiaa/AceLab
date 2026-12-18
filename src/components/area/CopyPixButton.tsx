@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-export function CopyPixButton({ code }: { code: string }) {
+/** `principal`: a ação principal da tela (botão cheio, tamanho normal). Sem ela, vira botão secundário pequeno. */
+export function CopyPixButton({ code, principal = false }: { code: string; principal?: boolean }) {
   const [state, setState] = useState<"idle" | "ok" | "err">("idle");
 
   async function copy() {
@@ -29,7 +30,7 @@ export function CopyPixButton({ code }: { code: string }) {
 
   return (
     <span>
-      <button type="button" className="a-btn sm" onClick={copy}>
+      <button type="button" className={principal ? "a-btn accent" : "a-btn ghost sm"} onClick={copy}>
         {state === "ok" ? "PIX copiado ✓" : "Copiar PIX"}
       </button>
       <span aria-live="polite" className="a-hint" style={{ marginLeft: 8 }}>

@@ -50,7 +50,8 @@ export function SiteNav() {
             {link.label}
           </Link>
         ))}
-        <a href={whatsappLink} className={`${s.btn} ${s.btnP} ${s.btnSm}`} target="_blank" rel="noopener noreferrer">
+        {/* Contorno, não preenchido: o botão cheio da primeira dobra é o CTA do herói. */}
+        <a href={whatsappLink} className={`${s.btn} ${s.btnO} ${s.btnSm}`} target="_blank" rel="noopener noreferrer">
           Falar no WhatsApp
         </a>
         <NavMenu links={NAV_LINKS} />

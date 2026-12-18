@@ -39,7 +39,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
                 <span className="a-label a-cap">{formatCompetencia(destaque.competencia)}</span>
                 <StatusPill tone={FATURA_PILL[destaque.status].tone}>{FATURA_PILL[destaque.status].label}</StatusPill>
               </div>
-              <p className="a-stat-v" style={{ fontSize: "2.4rem" }}>
+              <p className="a-stat-v" style={{ fontSize: "clamp(1.75rem, 4.5vw, 2.2rem)" }}>
                 {formatBRL(destaque.valorCentavos)}
               </p>
               <p className={destaque.status === "atrasada" ? "" : "a-muted"} style={destaque.status === "atrasada" ? { color: "var(--a-crimson)", fontWeight: 600 } : undefined}>
@@ -53,7 +53,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
                     <li>No computador: aponte a câmera do app do banco para o QR Code.</li>
                   </ol>
                   <div>
-                    <CopyPixButton code={destaque.pixCopiaCola} />
+                    <CopyPixButton code={destaque.pixCopiaCola} principal />
                   </div>
                 </>
               ) : (
@@ -133,7 +133,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
             <p className="a-muted">{contrato ? "Fica guardado aqui para você consultar quando quiser." : "Seu contrato ainda não foi anexado."}</p>
           </div>
           {contrato && (
-            <a className="a-btn" href={contrato} target="_blank" rel="noopener noreferrer" download>
+            <a className="a-btn ghost" href={contrato} target="_blank" rel="noopener noreferrer" download>
               Baixar contrato
             </a>
           )}

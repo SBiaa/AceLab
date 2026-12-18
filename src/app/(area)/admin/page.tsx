@@ -27,6 +27,22 @@ export default async function AdminResumo({ searchParams }: { searchParams: Prom
       <h1>Resumo</h1>
       <Msg ok={ok} erro={erro} />
       <div className="a-grid c3">
+        {/* O valor atrasado é o único número aqui que pede ação: vem primeiro e em destaque. */}
+        <Card>
+          <span className="a-label">Em atraso</span>
+          <p className="a-big" style={totalAtrasado > 0 ? { color: "var(--a-crimson)" } : undefined}>
+            {formatBRL(totalAtrasado)}
+          </p>
+          <p className="a-muted">
+            {atrasadas.length === 1 ? "1 fatura atrasada" : `${atrasadas.length} faturas atrasadas`}
+            {atrasadas.length > 0 && (
+              <>
+                {" · "}
+                <Link href="/admin/faturas?status=atrasada">ver →</Link>
+              </>
+            )}
+          </p>
+        </Card>
         <Card>
           <span className="a-label">Empresas ativas</span>
           <p className="a-big">{emp.n}</p>
@@ -34,11 +50,6 @@ export default async function AdminResumo({ searchParams }: { searchParams: Prom
         <Card>
           <span className="a-label">Assinaturas ativas</span>
           <p className="a-big">{subs.n}</p>
-        </Card>
-        <Card>
-          <span className="a-label">Faturas atrasadas</span>
-          <p className="a-big">{atrasadas.length}</p>
-          <p className="a-muted">{formatBRL(totalAtrasado)} em aberto</p>
         </Card>
       </div>
 
@@ -51,9 +62,6 @@ export default async function AdminResumo({ searchParams }: { searchParams: Prom
         </form>
       </Card>
 
-      <p>
-        <Link href="/admin/faturas?status=atrasada">Ver faturas atrasadas →</Link>
-      </p>
     </>
   );
 }

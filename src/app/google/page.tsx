@@ -102,7 +102,7 @@ export default function GooglePage() {
       <header className={s.header}>
         <div className={`${s.wrap} ${s.headerInner}`}>
           <a href="#topo" className={`${s.logo} ${s.display}`}>Ace<Star /></a>
-          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${s.btn} ${s.btnPlum}`}>Falar no WhatsApp</a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${s.btn} ${s.btnGhost}`}>Falar no WhatsApp</a>
         </div>
       </header>
 

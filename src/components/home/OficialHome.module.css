@@ -339,7 +339,7 @@
 /* Cartão com os serviços girando */
 .slotCard {
   flex: 0 1 460px;
-  min-width: 280px;
+  min-width: min(280px, 100%);
   padding: 30px 34px 32px;
   border-radius: 28px;
   background: var(--roxo-noite);
@@ -881,5 +881,13 @@
   .marq,
   .spin {
     animation: none;
+  }
+}
+
+/* Em telas muito estreitas (≤ 400px) logo + botão do WhatsApp + menu não cabem na barra e o menu
+   ficava cortado. O botão sai daqui: o herói já tem "Chamar no WhatsApp" logo abaixo. */
+@media (max-width: 400px) {
+  .navLinks > .btn {
+    display: none;
   }
 }

@@ -32,6 +32,13 @@ export default async function PostDetalhe({ params }: { params: Promise<{ id: st
       <Link href={`/cliente/posts${mesPost ? `?mes=${mesPost}` : ""}`} className="a-hint" style={{ fontWeight: 600 }}>
         ← Voltar para as postagens
       </Link>
+      {/* Título antes da mídia: no celular a prévia tem até 560px e empurrava o nome do post pra baixo da dobra. */}
+      <div>
+        <h1>{nome}</h1>
+        <p className="a-muted">
+          {POST_TIPO_LABEL[post.tipo]} no {PLATAFORMA_LABEL[post.plataforma]} · publicado em {formatDate(post.dataPublicada)}
+        </p>
+      </div>
       <div className="a-aprov">
         <div className="a-phone">
           <div className="a-phone-media">
@@ -39,10 +46,6 @@ export default async function PostDetalhe({ params }: { params: Promise<{ id: st
           </div>
         </div>
         <div className="a-stack">
-          <h1>{nome}</h1>
-          <p className="a-muted">
-            {POST_TIPO_LABEL[post.tipo]} no {PLATAFORMA_LABEL[post.plataforma]} · publicado em {formatDate(post.dataPublicada)}
-          </p>
           {post.legenda && (
             <Card soft>
               <p style={{ whiteSpace: "pre-wrap" }}>{post.legenda}</p>

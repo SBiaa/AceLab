@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ClaudiaBadge } from "./ui/ClaudiaBadge";
 import { ClaudiaButton } from "./ui/ClaudiaButton";
-import { Reveal } from "../ui/Reveal";
+import { HeroIn } from "../ui/HeroIn";
 import { SparkleIcon } from "../ui/icons";
 import { claudiaScreenshots } from "@/lib/claudia-data";
 import styles from "./ClaudiaHero.module.css";
@@ -22,7 +22,7 @@ export function ClaudiaHero() {
           <Link href="/" className={styles.backLink}>
             ← site da Ace Lab
           </Link>
-          <ClaudiaButton variant="primary" size="sm" href="#quero-testar">
+          <ClaudiaButton variant="ghost" size="sm" href="#quero-testar">
             Quero testar
           </ClaudiaButton>
         </div>
@@ -31,21 +31,21 @@ export function ClaudiaHero() {
       <div className={styles.hero}>
         <div className={`container ${styles.grid}`}>
           <div className={styles.copy}>
-            <Reveal>
+            <HeroIn>
               <ClaudiaBadge tone="primary" star className={styles.badge}>
                 Feito para professoras da rede municipal
               </ClaudiaBadge>
-            </Reveal>
-            <Reveal delay={0.08}>
+            </HeroIn>
+            <HeroIn i={1}>
               <h1 className={styles.headline}>Planos de aula prontos em minutos, não horas.</h1>
-            </Reveal>
-            <Reveal delay={0.16}>
+            </HeroIn>
+            <HeroIn i={2}>
               <p className={styles.subhead}>
                 A Claudia gera temas de um banco curado à mão, já no formato certo pra colar no
                 SGP — sem gastar hora com IA paga. E tem até um tema de gatinho andando pela tela.
               </p>
-            </Reveal>
-            <Reveal delay={0.24}>
+            </HeroIn>
+            <HeroIn i={3}>
               <div className={styles.actions}>
                 <ClaudiaButton
                   variant="primary"
@@ -61,12 +61,12 @@ export function ClaudiaHero() {
                   </ClaudiaButton>
                 )}
               </div>
-            </Reveal>
+            </HeroIn>
           </div>
-          <Reveal delay={0.15} className={styles.visual}>
+          <HeroIn i={2} className={styles.visual}>
             <Image src="/images/claudia/logo-mark.svg" alt="" width={160} height={160} />
             <span className={styles.visualName}>Claudia</span>
-          </Reveal>
+          </HeroIn>
         </div>
       </div>
     </>

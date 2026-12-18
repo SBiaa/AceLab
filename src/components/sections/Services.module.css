@@ -98,7 +98,7 @@
 
 .itemText {
   font-size: var(--text-body-sm);
-  color: var(--text-body);
+  color: var(--color-text-body);
   margin: 0;
 }
 

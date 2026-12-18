@@ -5,7 +5,8 @@ import { fraunces, poppins } from "@/lib/fonts";
 import { formatDate } from "@/lib/format";
 import { tempoDeLeitura, textoPuro } from "@/lib/markdown";
 import { listarArtigosPublicados } from "@/server/dal-blog";
-import { FadeUp, Item, MotionRoot, Stagger } from "@/components/home/ScrollFx";
+import { Item, MotionRoot, Stagger } from "@/components/home/ScrollFx";
+import { HeroIn } from "@/components/ui/HeroIn";
 import { SiteFinalCta, SiteNav, Star } from "@/components/home/SiteChrome";
 import s from "@/components/home/OficialHome.module.css";
 import b from "@/components/blog/Blog.module.css";
@@ -33,13 +34,13 @@ export default async function BlogPage() {
         <Star className={`${s.spin} ${s.heroStar}`} />
         <div className={s.wrap}>
           <SiteNav />
-          <FadeUp y={32} className={b.artigoTopo} style={{ maxWidth: "none" }}>
+          <HeroIn className={b.artigoTopo} style={{ maxWidth: "none" }}>
             <span className={`${s.tag} ${s.tagDark}`}>blog da ace</span>
             <h1 className={`${s.serif} ${b.titulo}`}>
               Jogadas pra o seu negócio <em>crescer.</em>
             </h1>
             <p className={b.sub}>Dicas práticas de marketing, redes sociais, Google e vendas, sem enrolação.</p>
-          </FadeUp>
+          </HeroIn>
         </div>
       </header>
 

@@ -86,7 +86,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
-  color: var(--text-body);
+  color: var(--color-text-body);
 }
 
 .row {
@@ -117,7 +117,7 @@
 .textarea {
   font-family: var(--font-body);
   font-size: 16px;
-  color: var(--text-body);
+  color: var(--color-text-body);
   background: var(--surface-card);
   border: 2px solid var(--ink-200);
   border-radius: var(--radius-md);
