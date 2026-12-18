@@ -405,7 +405,7 @@ export function Funnel() {
             </Button>
           )}
           <Button variant="primary" size="lg" type="submit" disabled={pending}>
-            {pending ? "Salvando..." : isLast ? "Enviar" : "Continuar"}
+            {pending ? "Salvando…" : isLast ? "Enviar" : "Continuar"}
           </Button>
         </div>
         {step === 1 && (

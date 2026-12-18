@@ -63,7 +63,7 @@
   --cd-shadow-lg: 0 12px 32px rgba(34, 27, 18, 0.14);
   --cd-shadow-brand: 0 8px 20px rgba(247, 148, 29, 0.28);
 
-  --cd-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --cd-ease: var(--ease-out);
   --cd-duration-fast: 120ms;
   --cd-duration-base: 200ms;
 

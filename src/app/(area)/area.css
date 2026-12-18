@@ -50,6 +50,8 @@
 .a-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--a-muted); font-weight: 600; }
 
 .a-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--a-plum); background: var(--a-plum); color: #fff !important; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.a-btn { transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.a-btn:active:not([disabled]) { transform: scale(0.97); }
 .a-btn.accent { background: var(--a-crimson); border-color: var(--a-crimson); }
 .a-btn.ghost { background: transparent; color: var(--a-plum) !important; }
 .a-btn.sm { min-height: 38px; padding: 0 16px; font-size: .9rem; }
@@ -130,6 +132,8 @@ details.a-det > summary { cursor: pointer; font-weight: 600; color: var(--a-plum
   .a-tabbar-ic { position: relative; display: grid; place-items: center; width: min(52px, 100%); height: 30px; border-radius: 999px; }
   .a-tabbar-ic .a-badge { position: absolute; top: -4px; right: 4px; }
   .area:has(.a-tabbar) .a-main { padding-bottom: 110px; }
+  /* Foco e âncoras não param escondidos atrás da barra de abas fixa. */
+  html:has(.a-tabbar) { scroll-padding-bottom: 96px; }
   .a-menu-nome, .a-brand-sub { display: none; }
 }
 
@@ -154,7 +158,7 @@ details.a-det > summary { cursor: pointer; font-weight: 600; color: var(--a-plum
 .a-agenda-dia span { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
 
 /* ───── Aviso flutuante e carregamento ───── */
-.a-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(560px, calc(100vw - 24px)); padding: 12px 12px 12px 18px; border-radius: 14px; box-shadow: 0 12px 32px rgba(36,30,46,.25); font-size: .95rem; animation: a-toast-in .25s cubic-bezier(.23,1,.32,1); }
+.a-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(560px, calc(100vw - 24px)); padding: 12px 12px 12px 18px; border-radius: 14px; box-shadow: 0 12px 32px rgba(36,30,46,.25); font-size: .95rem; animation: a-toast-in .25s var(--ease-out); }
 .a-toast.ok { background: var(--a-ink); color: #fff; }
 .a-toast.erro { background: var(--a-crimson); color: #fff; }
 .a-toast form { margin: 0; }
@@ -162,17 +166,17 @@ details.a-det > summary { cursor: pointer; font-weight: 600; color: var(--a-plum
 .a-toast-x { background: none; border: 0; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 6px 8px; opacity: .8; }
 @media (max-width: 759px) { .a-toast { bottom: 96px; } }
 @keyframes a-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
-.a-toast.saindo { animation: a-toast-out .18s cubic-bezier(.23,1,.32,1) forwards; }
+.a-toast.saindo { animation: a-toast-out .18s var(--ease-out) forwards; }
 @keyframes a-toast-out { to { opacity: 0; transform: translate(-50%, 8px); } }
 
 /* Menu da conta e "Pedir ajuste": abrem com um fade curto em vez de aparecer de estalo. */
-.a-menu[open] > .a-menu-pop { animation: a-pop-in .16s cubic-bezier(.23,1,.32,1); transform-origin: top right; }
+.a-menu[open] > .a-menu-pop { animation: a-pop-in .16s var(--ease-out); transform-origin: top right; }
 @keyframes a-pop-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
-details.a-det[open] > :not(summary) { animation: a-det-in .2s cubic-bezier(.23,1,.32,1); }
+details.a-det[open] > :not(summary) { animation: a-det-in .2s var(--ease-out); }
 @keyframes a-det-in { from { opacity: 0; transform: translateY(-4px); } }
 
 /* Post aprovado: esmaece enquanto a ação roda, antes de sair da lista. */
-.a-sai { transition: opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+.a-sai { transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); }
 .a-sai.saindo { opacity: .35; transform: scale(.98); pointer-events: none; }
 .a-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: a-spin .7s linear infinite; }
 @keyframes a-spin { to { transform: rotate(360deg); } }
@@ -241,5 +245,5 @@ details.a-det[open] > :not(summary) { animation: a-det-in .2s cubic-bezier(.23,1
 
 /* Troca de rótulo sem mudar a largura do botão: os dois textos ocupam a mesma célula. */
 .a-swap { display: grid; }
-.a-swap > span { grid-area: 1 / 1; text-align: center; transition: opacity .15s cubic-bezier(.23,1,.32,1); }
+.a-swap > span { grid-area: 1 / 1; text-align: center; transition: opacity .15s var(--ease-out); }
 .a-swap > span[data-on="false"] { opacity: 0; }

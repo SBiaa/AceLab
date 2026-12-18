@@ -14,7 +14,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <ClaudiaButton type="submit" variant="primary" size="lg" fullWidth disabled={pending}>
-      {pending ? "Enviando..." : "Quero testar a Claudia"}
+      {pending ? "Enviando…" : "Quero testar a Claudia"}
     </ClaudiaButton>
   );
 }
@@ -108,7 +108,7 @@ export function ClaudiaForm() {
                     className={styles.textarea}
                     id="customThemeIdea"
                     name="customThemeIdea"
-                    placeholder="Ex: tema de dinossauro, tema espacial..."
+                    placeholder="Ex: tema de dinossauro, tema espacial…"
                   />
                 </div>
               </div>

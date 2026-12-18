@@ -7,7 +7,7 @@
 .muted { font-size: 17px; line-height: 1.7; color: #5B4A66; }
 
 .header { max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.logo { display: flex; align-items: flex-start; gap: 2px; text-decoration: none; font-family: var(--pf-display), Georgia, serif; font-weight: 600; font-size: 32px; line-height: 32px; }
+.logo { display: flex; align-items: flex-start; gap: 2px; text-decoration: none; font-family: var(--pf-display), Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; }
 .nav a { text-decoration: none; }
 .page .navCta { background: #32045B; color: #fff; padding: 12px 22px; border-radius: 999px; font-weight: 500; }
@@ -21,7 +21,7 @@
 
 .trabalhos { max-width: 1200px; margin: 0 auto; padding: 0 32px 120px; display: flex; flex-direction: column; gap: 40px; }
 .trabalhosHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.trabalhosHead h2 { font-size: 40px; line-height: 44px; }
+.trabalhosHead h2 { font-size: 40px; line-height: 1.1; }
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; }
 .filtro, .filtroOn { border: none; cursor: pointer; padding: 12px 18px; min-height: 44px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 500; background: #fff; color: #32045B; }
 .filtroOn { background: #32045B; color: #fff; }
@@ -30,7 +30,7 @@
 .thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .cardBody { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
 .meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: #5B4A66; }
-.cardBody h3 { font-size: 28px; line-height: 34px; }
+.cardBody h3 { font-size: 28px; line-height: 1.214; }
 .cardBody p { font-size: 15px; line-height: 1.6; color: #5B4A66; }
 
 .quemWrap { background: #fff; }
@@ -50,6 +50,8 @@
 .page .btnRed, .page .btnGhost { color: #fff; padding: 16px 28px; border-radius: 999px; text-decoration: none; font-weight: 500; }
 .btnRed { background: #B81435; }
 .btnGhost { border: 1.5px solid #CEB0E8; }
+.page .btnRed, .page .btnGhost { transition: transform 160ms var(--ease-out); }
+.page .btnRed:active, .page .btnGhost:active { transform: scale(0.97); }
 .page .btnRed:hover, .page .btnGhost:hover { color: #fff; opacity: 0.9; }
 .thumbImg { object-fit: cover; object-position: top; }
 .thumbLogo { object-fit: contain; padding: 15%; }

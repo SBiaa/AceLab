@@ -2,9 +2,8 @@
 
 import { MotionConfig, motion, type Variants } from "framer-motion";
 import type { CSSProperties, ReactNode } from "react";
+import { EASE_OUT as EASE } from "@/lib/motion";
 
-// ease-out forte: começa rápido e assenta devagar (entradas).
-const EASE = [0.23, 1, 0.32, 1] as const;
 const VIEWPORT = { once: true, margin: "-80px" } as const;
 
 type Base = { children?: ReactNode; className?: string; style?: CSSProperties };

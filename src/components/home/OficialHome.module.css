@@ -59,7 +59,11 @@
   padding: 0 26px;
   border-radius: 999px;
   font: 500 16px/1 var(--oc-sans), "Poppins", sans-serif;
-  transition: background 160ms ease;
+  transition: background 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+/* Resposta ao toque: encolhe de leve ao apertar. */
+.btn:active {
+  transform: scale(0.97);
 }
 .btnSm {
   min-height: 44px;
@@ -225,7 +229,7 @@
     height: 2px;
     border-radius: 2px;
     background: currentColor;
-    transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+    transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
   }
   .menuIcon span:nth-child(1) {
     top: 0;
@@ -236,16 +240,15 @@
   .menuIcon span:nth-child(3) {
     top: 10px;
   }
+  /* As linhas se movem com transform (não com top), que não força recálculo de layout. */
   .menuIcon[data-open="true"] span:nth-child(1) {
-    top: 5px;
-    transform: rotate(45deg);
+    transform: translateY(5px) rotate(45deg);
   }
   .menuIcon[data-open="true"] span:nth-child(2) {
     opacity: 0;
   }
   .menuIcon[data-open="true"] span:nth-child(3) {
-    top: 5px;
-    transform: rotate(-45deg);
+    transform: translateY(-5px) rotate(-45deg);
   }
   .menuPanel:not([hidden]) {
     display: block;
@@ -258,6 +261,14 @@
     border-radius: 28px;
     background: #fff;
     box-shadow: 0 18px 40px rgba(50, 4, 91, 0.18);
+    transform-origin: top right;
+    animation: menu-in 180ms var(--ease-out);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97) translateY(-6px);
+    }
   }
   .menuPanel ul {
     margin: 0;
@@ -281,6 +292,14 @@
 @media (prefers-reduced-motion: reduce) {
   .menuIcon span {
     transition: none;
+  }
+  .menuPanel:not([hidden]) {
+    animation-name: menu-fade;
+  }
+  @keyframes menu-fade {
+    from {
+      opacity: 0;
+    }
   }
 }
 .heroRow {
@@ -357,7 +376,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  animation: slot 12s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+  animation: slot 12s var(--ease-in-out) infinite;
 }
 .slot li {
   height: 1.2em;

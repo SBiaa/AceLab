@@ -2,8 +2,9 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 
-// ease-out forte pra entradas; quem pediu menos movimento vê só o fade (sem deslocamento).
-const EASE = [0.23, 1, 0.32, 1] as const;
+import { EASE_OUT as EASE } from "@/lib/motion";
+
+// Quem pediu menos movimento vê só o fade (sem deslocamento).
 import type { ReactNode } from "react";
 
 type RevealProps = {

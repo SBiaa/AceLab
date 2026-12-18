@@ -120,15 +120,17 @@
   border-radius: 8px;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 160ms ease, background 160ms ease;
+  transition: transform 160ms var(--ease-out), background 160ms var(--ease-out);
 }
 .btnCard {
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 2px 0 var(--crimson);
 }
-.btnCard:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .btnCard:hover {
+    transform: translateY(-2px);
+  }
 }
 .btnGhost {
   color: var(--chalk);
@@ -136,6 +138,12 @@
 }
 .btnGhost:hover {
   background: rgba(237, 230, 245, 0.08);
+}
+/* Resposta ao toque: encolhe de leve ao apertar (depois do hover, pra vencer o translateY). */
+.btnCard:active,
+.btnGhost:active,
+.linkBtn:active {
+  transform: scale(0.97);
 }
 
 /* Abertura */
@@ -183,7 +191,7 @@
 }
 .deckAce {
   transform: translate(-72%, -48%) rotate(-8deg);
-  animation: deal 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+  animation: deal 900ms var(--ease-out) 150ms both;
 }
 .deckAce .pip {
   font-size: 7.5em;
@@ -298,7 +306,7 @@
   font-size: 17px;
   transform-origin: 50% 200%;
   transform: translateX(calc(var(--i) * 122px)) rotate(calc(var(--i) * 4deg));
-  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 260ms var(--ease-out);
 }
 .handCard .card {
   border-radius: 10px;

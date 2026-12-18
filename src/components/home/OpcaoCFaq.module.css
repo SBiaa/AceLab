@@ -32,6 +32,10 @@
   flex: 0 0 auto;
   font-size: 24px;
   line-height: 1;
+  transition: transform 200ms var(--ease-out);
+}
+.icon[data-open="true"] {
+  transform: rotate(45deg);
 }
 
 .answerWrap {

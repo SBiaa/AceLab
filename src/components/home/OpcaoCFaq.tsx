@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { EASE_OUT } from "@/lib/motion";
 import { FadeUp } from "./ScrollFx";
 import s from "./OficialHome.module.css";
 import faqStyles from "./OpcaoCFaq.module.css";
@@ -24,7 +25,10 @@ export function OpcaoCFaq({ items }: { items: { question: string; answer: string
                 aria-expanded={open}
               >
                 <p className={`${s.serif} ${faqStyles.questionText}`}>{q.question}</p>
-                <span className={faqStyles.icon}>{open ? "×" : "+"}</span>
+                {/* Um "+" só, que gira 45° e vira "×": a troca de símbolo vira movimento. */}
+                <span className={faqStyles.icon} data-open={open} aria-hidden="true">
+                  +
+                </span>
               </button>
               <AnimatePresence initial={false}>
                 {open && (
@@ -33,7 +37,7 @@ export function OpcaoCFaq({ items }: { items: { question: string; answer: string
                     initial={{ height: 0 }}
                     animate={{ height: "auto" }}
                     exit={{ height: 0 }}
-                    transition={{ duration: 0.25, ease: [0.2, 0.6, 0.2, 1] }}
+                    transition={{ duration: 0.25, ease: EASE_OUT }}
                   >
                     <p className={faqStyles.answer}>{q.answer}</p>
                   </motion.div>

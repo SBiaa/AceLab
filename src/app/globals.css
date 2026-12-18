@@ -137,8 +137,13 @@
   --shadow-lg: 0 18px 48px rgba(20, 16, 26, 0.09);
   --shadow-brand: 0 18px 48px rgba(55, 18, 95, 0.16);
 
-  --ease-standard: cubic-bezier(0.2, 0.6, 0.2, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Curvas de movimento do projeto inteiro (as mesmas em src/lib/motion.ts para o framer-motion).
+     ease-out: entradas e respostas a toque. ease-in-out: algo que já está na tela se move.
+     ease-drawer: painéis e gavetas. Nunca ease-in em interface. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-standard: var(--ease-out);
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 420ms;
@@ -180,7 +185,7 @@ body {
   }
 }
 .hero-in {
-  animation: hero-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: hero-in 0.5s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -203,6 +208,19 @@ body {
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Títulos com linhas de tamanho parecido, sem uma palavra sozinha na última linha. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+/* Parágrafos: evita a última linha com uma palavra só. */
+p {
+  text-wrap: pretty;
 }
 
 h1,
