@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OficialHome } from "@/components/home/OficialHome";
+import { VitrineHome } from "@/components/home/vitrine/VitrineHome";
 
 export const metadata: Metadata = {
   title: "Ace — O ás do seu negócio",
@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <OficialHome />;
+  return <VitrineHome />;
 }

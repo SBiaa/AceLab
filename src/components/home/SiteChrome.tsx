@@ -29,8 +29,8 @@ export function Wave({ from, to, d }: { from: string; to: string; d: string }) {
 }
 
 const NAV_LINKS = [
-  { label: "Trabalhos", href: "/#jogadas" },
-  { label: "Serviços", href: "/#cartas" },
+  { label: "Trabalhos", href: "/#trabalhos" },
+  { label: "Serviços", href: "/#servicos" },
   { label: "Planos de social media", href: "/social-media" },
   { label: "Marketplaces", href: "/marketplace" },
   { label: "Blog", href: "/blog" },
