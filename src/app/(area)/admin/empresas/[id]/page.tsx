@@ -158,7 +158,7 @@ export default async function EmpresaDetalhe({
             <Field label="Nome" name="nome" />
             <Field label="E-mail" name="email" type="email" required />
             <Field label="Telefone" name="telefone" />
-            <button className="a-btn sm" type="submit">
+            <button className="a-btn ghost sm" type="submit">
               Convidar por e-mail
             </button>
           </form>

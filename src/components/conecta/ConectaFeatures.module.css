@@ -41,9 +41,11 @@
   gap: 10px;
   transition: box-shadow var(--cc-duration-base) var(--cc-ease), transform var(--cc-duration-base) var(--cc-ease);
 }
-.card:hover {
-  box-shadow: var(--cc-shadow-md);
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--cc-shadow-md);
+    transform: translateY(-3px);
+  }
 }
 
 .title {

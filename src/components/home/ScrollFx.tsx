@@ -1,9 +1,10 @@
 "use client";
 
-import { MotionConfig, motion, useScroll, useTransform, type Variants } from "framer-motion";
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { MotionConfig, motion, type Variants } from "framer-motion";
+import type { CSSProperties, ReactNode } from "react";
 
-const EASE = [0.2, 0.7, 0.2, 1] as const;
+// ease-out forte: começa rápido e assenta devagar (entradas).
+const EASE = [0.23, 1, 0.32, 1] as const;
 const VIEWPORT = { once: true, margin: "-80px" } as const;
 
 type Base = { children?: ReactNode; className?: string; style?: CSSProperties };
@@ -18,7 +19,7 @@ export function MotionRoot({ children, className }: Base) {
 }
 
 /** Bloco que sobe e aparece quando entra na tela. */
-export function FadeUp({ children, className, style, delay = 0, y = 32 }: Base & { delay?: number; y?: number }) {
+export function FadeUp({ children, className, style, delay = 0, y = 24 }: Base & { delay?: number; y?: number }) {
   return (
     <motion.div
       className={className}
@@ -26,7 +27,7 @@ export function FadeUp({ children, className, style, delay = 0, y = 32 }: Base &
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={VIEWPORT}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      transition={{ duration: 0.6, ease: EASE, delay }}
     >
       {children}
     </motion.div>
@@ -35,16 +36,17 @@ export function FadeUp({ children, className, style, delay = 0, y = 32 }: Base &
 
 const ITEM: Record<"up" | "left" | "pop", Variants> = {
   up: {
-    hidden: { opacity: 0, y: 40 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
   },
   left: {
-    hidden: { opacity: 0, x: -48 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } },
+    hidden: { opacity: 0, x: -16 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE } },
   },
   pop: {
-    hidden: { opacity: 0, scale: 0.6, rotate: -12 },
-    visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 260, damping: 18 } },
+    // Nada nasce do zero: parte de 95% e assenta, sem giro.
+    hidden: { opacity: 0, scale: 0.95 },
+    visible: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: EASE } },
   },
 };
 
@@ -108,23 +110,11 @@ export function GrowIn({ children, className, style }: Base) {
     <motion.div
       className={className}
       style={style}
-      initial={{ opacity: 0, scale: 0.92, y: 40 }}
+      initial={{ opacity: 0, scale: 0.96, y: 24 }}
       whileInView={{ opacity: 1, scale: 1, y: 0 }}
       viewport={VIEWPORT}
-      transition={{ duration: 0.8, ease: EASE }}
+      transition={{ duration: 0.6, ease: EASE }}
     >
-      {children}
-    </motion.div>
-  );
-}
-
-/** Desloca o conteúdo pros lados conforme a página rola (as faixas cruzadas). */
-export function ScrollSlide({ children, distance = 200 }: { children: ReactNode; distance?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, distance]);
-  return (
-    <motion.div ref={ref} style={{ x, marginLeft: -Math.abs(distance) - 140 }}>
       {children}
     </motion.div>
   );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { whatsappLink } from "@/lib/data";
 import { fraunces, poppins } from "@/lib/fonts";
-import { DrawLine, FadeUp, GrowIn, Item, MotionRoot, ScrollSlide, Stagger } from "./ScrollFx";
+import { DrawLine, FadeUp, GrowIn, Item, MotionRoot, Stagger } from "./ScrollFx";
 import { SiteFinalCta, SiteNav, Star, Wave } from "./SiteChrome";
 import s from "./OficialHome.module.css";
 
@@ -145,7 +145,6 @@ export function OficialHome() {
 
         <div className={s.bands} aria-hidden="true">
           <div className={`${s.band} ${s.bandLight}`}>
-            <ScrollSlide distance={260}>
             <div className={`${s.marq} ${s.rev} ${s.serif}`}>
               {bandLight.map((a, i) => (
                 <span key={i}>
@@ -153,10 +152,8 @@ export function OficialHome() {
                 </span>
               ))}
             </div>
-            </ScrollSlide>
           </div>
           <div className={`${s.band} ${s.bandDark}`}>
-            <ScrollSlide distance={-260}>
             <div className={`${s.marq} ${s.serif}`}>
               {bandDark.map((a, i) => (
                 <span key={i}>
@@ -164,7 +161,6 @@ export function OficialHome() {
                 </span>
               ))}
             </div>
-            </ScrollSlide>
           </div>
         </div>
       </header>
@@ -178,7 +174,7 @@ export function OficialHome() {
             <span className={`${s.tag} ${s.tagPink}`}>serviços</span>
             <h2 className={`${s.serif} ${s.h2}`}>Escolha sua carta.</h2>
           </FadeUp>
-          <Stagger className={s.rows} stagger={0.08}>
+          <Stagger className={s.rows} stagger={0.05}>
             {SERVICES.map((svc) => (
               <Item key={svc.title} kind="left" className={s.rowItem}>
               <Link href={svc.href} className={s.row}>

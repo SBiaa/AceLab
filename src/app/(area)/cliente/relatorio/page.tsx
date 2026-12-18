@@ -65,7 +65,7 @@ export default async function RelatorioPage({
           <Card soft>
             <div className="a-stack">
               <h2>Um recado da Ace</h2>
-              {r.comentario ? <p style={{ whiteSpace: "pre-wrap" }}>{r.comentario}</p> : <p className="a-hint no-print">Ainda sem comentário. Escreva abaixo.</p>}
+              {r.comentario ? <p style={{ whiteSpace: "pre-wrap", maxWidth: "65ch", overflowWrap: "anywhere" }}>{r.comentario}</p> : <p className="a-hint no-print">Ainda sem comentário. Escreva abaixo.</p>}
               {actor.papel === "admin" && (
                 <form action={salvarComentarioRelatorio} className="a-form no-print">
                   <input type="hidden" name="empresaId" value={atual.id} />

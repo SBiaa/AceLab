@@ -3,6 +3,7 @@ import { PostPreview } from "@/components/area/PostPreview";
 import { SubmitButton } from "@/components/area/SubmitButton";
 import { Toast } from "@/components/area/Toast";
 import { Card, EmptyState, PageHeader } from "@/components/area/ui";
+import { SaiAoAprovar } from "@/components/area/SaiAoAprovar";
 import { formatDate } from "@/lib/format";
 import { PLATAFORMA_LABEL, POST_TIPO_LABEL } from "@/lib/metricas";
 import { agruparPorSemana, listPostsParaAprovar } from "@/server/dal-aprovacao";
@@ -49,7 +50,8 @@ export default async function AprovacaoPage({ searchParams }: { searchParams: Pr
         semanas.map((s) => (
           <section key={s.inicio ?? "sem-data"} className="a-stack" aria-label={s.inicio ? `Semana de ${formatDate(s.inicio)}` : "Sem data definida"}>
             <div className="a-row">
-              <h2>{s.inicio ? `Semana de ${formatDate(s.inicio)} a ${formatDate(fimDaSemana(s.inicio))}` : "Data a combinar"}</h2>
+              {/* A semana agrupa; o post é o que se decide. O título da semana fica menor que o do post. */}
+              <h2 style={{ fontSize: "1rem" }}>{s.inicio ? `Semana de ${formatDate(s.inicio)} a ${formatDate(fimDaSemana(s.inicio))}` : "Data a combinar"}</h2>
               {s.posts.length > 1 && (
                 <form action={aprovarVarios}>
                   <input type="hidden" name="empresa" value={atual.id} />
@@ -63,7 +65,8 @@ export default async function AprovacaoPage({ searchParams }: { searchParams: Pr
               )}
             </div>
             {s.posts.map((p) => (
-              <Card key={p.id}>
+              <SaiAoAprovar key={p.id}>
+              <Card>
                 <div className="a-aprov">
                   <PostPreview
                     empresa={atual.nome}
@@ -74,7 +77,7 @@ export default async function AprovacaoPage({ searchParams }: { searchParams: Pr
                   />
                   <div className="a-stack">
                     <div>
-                      <h3>{p.titulo ?? POST_TIPO_LABEL[p.tipo]}</h3>
+                      <h3 style={{ fontSize: "1.25rem" }}>{p.titulo ?? POST_TIPO_LABEL[p.tipo]}</h3>
                       <p className="a-hint">
                         {POST_TIPO_LABEL[p.tipo]} no {PLATAFORMA_LABEL[p.plataforma]}
                         {p.dataPrevista ? ` · vai ao ar em ${formatDate(p.dataPrevista)}` : ""}
@@ -105,6 +108,7 @@ export default async function AprovacaoPage({ searchParams }: { searchParams: Pr
                   </div>
                 </div>
               </Card>
+              </SaiAoAprovar>
             ))}
           </section>
         ))

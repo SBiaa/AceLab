@@ -41,9 +41,11 @@
   gap: 10px;
   transition: box-shadow var(--cd-duration-base) var(--cd-ease), transform var(--cd-duration-base) var(--cd-ease);
 }
-.card:hover {
-  box-shadow: var(--cd-shadow-md);
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow: var(--cd-shadow-md);
+    transform: translateY(-3px);
+  }
 }
 
 .icon {

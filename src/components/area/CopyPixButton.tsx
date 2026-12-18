@@ -31,7 +31,14 @@ export function CopyPixButton({ code, principal = false }: { code: string; princ
   return (
     <span>
       <button type="button" className={principal ? "a-btn accent" : "a-btn ghost sm"} onClick={copy}>
-        {state === "ok" ? "PIX copiado ✓" : "Copiar PIX"}
+        <span className="a-swap">
+          <span data-on={state !== "ok"} aria-hidden={state === "ok"}>
+            Copiar PIX
+          </span>
+          <span data-on={state === "ok"} aria-hidden={state !== "ok"}>
+            PIX copiado ✓
+          </span>
+        </span>
       </button>
       <span aria-live="polite" className="a-hint" style={{ marginLeft: 8 }}>
         {state === "err" ? "Não consegui copiar. Segure o código e copie." : ""}

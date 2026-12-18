@@ -12,15 +12,22 @@ type Plan = {
   features: string[];
 };
 
-/** Cartões de plano/preço no estilo visual da home oficial. */
+/**
+ * Cartões de plano/preço no estilo visual da home oficial.
+ * O plano "brand" é o recomendado: ganha selo, fundo roxo vivo e o único botão cheio.
+ * "ink" fica escuro (roxo noite) e "paper" claro, os dois com botão de contorno.
+ */
 export function PricingCards({ plans, ctaLabel = "Quero contratar" }: { plans: Plan[]; ctaLabel?: string }) {
   return (
-    <Stagger className={styles.grid} stagger={0.1}>
+    <Stagger className={styles.grid} stagger={0.06}>
       {plans.map((plan) => {
         const dark = plan.tone !== "paper";
+        const destaque = plan.tone === "brand";
+        const toneClass = destaque ? styles.cardBrand : plan.tone === "ink" ? styles.cardInk : "";
         return (
-          <Item key={plan.name} className={`${styles.card} ${dark ? styles.cardDark : ""}`}>
-            <span className={`${s.tag} ${dark ? s.tagPink : s.tagDark}`}>{plan.name}</span>
+          <Item key={plan.name} className={`${styles.card} ${toneClass}`}>
+            {destaque && <span className={`${s.tag} ${s.tagPink} ${styles.badge}`}>recomendado</span>}
+            <h3 className={`${s.serif} ${styles.name}`}>{plan.name}</h3>
             <p className={`${s.serif} ${styles.price}`}>{plan.price}</p>
             <p className={styles.tagline}>{plan.tagline}</p>
             <ul className={styles.features}>
@@ -35,7 +42,7 @@ export function PricingCards({ plans, ctaLabel = "Quero contratar" }: { plans: P
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${s.btn} ${dark ? s.btnG : s.btnO}`}
+              className={`${s.btn} ${destaque ? s.btnP : dark ? s.btnG : s.btnO}`}
               style={{ alignSelf: "flex-start" }}
             >
               {ctaLabel}

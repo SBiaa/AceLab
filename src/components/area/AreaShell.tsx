@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Star } from "@/components/ui/Star";
 import { signOut } from "@/auth";
 import { Icon } from "./icons";
+import { MenuDismiss } from "./MenuDismiss";
 import { NavLinks, SubNav, type NavItem } from "./NavLinks";
 
 export type { NavItem };
@@ -60,6 +61,7 @@ export function AreaShell({
                 </form>
               </div>
             </details>
+            <MenuDismiss />
           </div>
         </div>
         <NavLinks nav={nav} />

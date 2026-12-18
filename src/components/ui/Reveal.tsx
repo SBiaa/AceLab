@@ -1,6 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+
+// ease-out forte pra entradas; quem pediu menos movimento vê só o fade (sem deslocamento).
+const EASE = [0.23, 1, 0.32, 1] as const;
 import type { ReactNode } from "react";
 
 type RevealProps = {
@@ -13,6 +16,8 @@ type RevealProps = {
 };
 
 export function Reveal({ children, delay = 0, y = 24, className, style, as = "div" }: RevealProps) {
+  const reduce = useReducedMotion();
+  if (reduce) y = 0;
   const MotionTag = as === "span" ? motion.span : motion.div;
   return (
     <MotionTag
@@ -25,7 +30,7 @@ export function Reveal({ children, delay = 0, y = 24, className, style, as = "di
         hidden: { opacity: 0, y },
         visible: { opacity: 1, y: 0 },
       }}
-      transition={{ duration: 0.6, ease: [0.2, 0.6, 0.2, 1], delay }}
+      transition={{ duration: 0.6, ease: EASE, delay }}
     >
       {children}
     </MotionTag>
@@ -71,13 +76,15 @@ export function RevealItem({
   style?: React.CSSProperties;
   y?: number;
 }) {
+  const reduce = useReducedMotion();
+  if (reduce) y = 0;
   return (
     <motion.div
       className={className}
       style={style}
       variants={{
         hidden: { opacity: 0, y },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.2, 0.6, 0.2, 1] } },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
       }}
     >
       {children}

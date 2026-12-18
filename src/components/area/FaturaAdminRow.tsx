@@ -30,7 +30,7 @@ export function FaturaAdminRow({
             <form action={marcarFaturaPaga}>
               <input type="hidden" name="id" value={f.id} />
               <input type="hidden" name="voltar" value={voltar} />
-              <button className="a-btn sm" type="submit">
+              <button className="a-btn ghost sm" type="submit">
                 Marcar como paga
               </button>
             </form>

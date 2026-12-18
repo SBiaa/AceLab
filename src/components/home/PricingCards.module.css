@@ -17,19 +17,41 @@
   color: var(--roxo-noite);
 }
 
-.cardDark {
+.card {
+  position: relative;
+}
+
+/* Recomendado: o único cartão em roxo vivo, com selo e botão cheio. */
+.cardBrand {
   background: var(--roxo-vivo);
   color: #fff;
+  box-shadow: 0 24px 48px -28px rgba(97, 21, 172, 0.7);
+}
+
+.cardInk {
+  background: var(--roxo-noite);
+  color: #fff;
+}
+
+.badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }
 
 .name {
   margin: 0;
+  color: inherit; /* o h3 global de globals.css pinta de escuro; aqui segue a cor do cartão */
+  font-size: 28px;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 .price {
   margin: 0;
-  font-size: 32px;
-  line-height: 1.15;
+  font-size: 24px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .tagline {
@@ -39,7 +61,8 @@
   color: var(--texto-suave);
 }
 
-.cardDark .tagline {
+.cardBrand .tagline,
+.cardInk .tagline {
   color: var(--lilas);
 }
 

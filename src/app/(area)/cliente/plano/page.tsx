@@ -67,7 +67,8 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
       <Card>
         <div className="a-stack">
           <div className="a-row">
-            <span className="a-big">{nomePlano}</span>
+            {/* Nome como título do cartão; o valor é o número grande. */}
+            <h2>{nomePlano}</h2>
             <span className="a-big">{formatBRL(plano.assinatura.valorAcordadoCentavos)}<small style={{ fontSize: ".9rem" }} className="a-muted"> /mês</small></span>
           </div>
           <p className="a-muted">
@@ -115,7 +116,7 @@ export default async function MeuPlanoPage({ searchParams }: { searchParams: Pro
                     <p className="a-hint">Faz parte do plano {i.planoNome}</p>
                   </div>
                   <a
-                    className="a-btn accent sm"
+                    className="a-btn ghost sm"
                     href={whatsappAceLink(
                       `Oi, Ace! Sou da ${atual.nome} (plano ${nomePlano}). Quero adicionar "${TIPO_LABEL[i.tipo]}" ao meu plano. Podem me passar os detalhes?`
                     )}

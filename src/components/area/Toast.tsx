@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+/** Igual à duração de a-toast-out em area.css. */
+const SAIDA_MS = 180;
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /**
@@ -13,6 +16,16 @@ export function Toast({ desfazer }: { desfazer?: (fd: FormData) => Promise<void>
   const router = useRouter();
   const pathname = usePathname();
   const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; texto: string; undo: string | null } | null>(null);
+  const [saindo, setSaindo] = useState(false);
+
+  // Some com animação: marca como "saindo" e só desmonta quando a animação termina.
+  const fechar = useCallback(() => {
+    setSaindo(true);
+    setTimeout(() => {
+      setMsg(null);
+      setSaindo(false);
+    }, SAIDA_MS);
+  }, []);
 
   useEffect(() => {
     const ok = params.get("ok");
@@ -33,13 +46,13 @@ export function Toast({ desfazer }: { desfazer?: (fd: FormData) => Promise<void>
 
   useEffect(() => {
     if (!msg) return;
-    const t = setTimeout(() => setMsg(null), msg.undo ? 10000 : 6000);
+    const t = setTimeout(fechar, msg.undo ? 10000 : 6000);
     return () => clearTimeout(t);
-  }, [msg]);
+  }, [msg, fechar]);
 
   if (!msg) return null;
   return (
-    <div className={`a-toast ${msg.tipo}`} role={msg.tipo === "erro" ? "alert" : "status"}>
+    <div className={`a-toast ${msg.tipo}${saindo ? " saindo" : ""}`} role={msg.tipo === "erro" ? "alert" : "status"}>
       <span>{msg.texto}</span>
       {msg.undo && desfazer && (
         <form action={desfazer}>
@@ -49,7 +62,7 @@ export function Toast({ desfazer }: { desfazer?: (fd: FormData) => Promise<void>
           </button>
         </form>
       )}
-      <button type="button" className="a-toast-x" aria-label="Fechar aviso" onClick={() => setMsg(null)}>
+      <button type="button" className="a-toast-x" aria-label="Fechar aviso" onClick={fechar}>
         ×
       </button>
     </div>

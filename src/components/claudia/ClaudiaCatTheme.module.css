@@ -93,13 +93,20 @@
   animation: cat-walk 3.5s ease-in-out infinite;
 }
 
+/* Anda pra direita olhando pra direita, vira de uma vez e volta olhando pra esquerda.
+   O giro acontece entre quadros vizinhos (50% → 50.01%), então o gato nunca fica achatado no meio. */
 @keyframes cat-walk {
-  0%,
-  100% {
-    transform: translateX(-30%);
+  0% {
+    transform: translateX(-30%) scaleX(1);
   }
   50% {
+    transform: translateX(30%) scaleX(1);
+  }
+  50.01% {
     transform: translateX(30%) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-30%) scaleX(-1);
   }
 }
 

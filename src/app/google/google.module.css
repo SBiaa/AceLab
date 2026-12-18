@@ -29,7 +29,9 @@
 .logo svg { margin-top: -14px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 12px; text-decoration: none; font-weight: 500; font-size: 15px; transition: transform .15s, opacity .15s; }
-.btn:hover { transform: translateY(-1px); opacity: .92; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-1px); opacity: .92; }
+}
 .btnPlum { background: var(--plum); color: #fff !important; }
 .btnCrimson { background: var(--crimson); color: #fff !important; font-weight: 600; }
 .btnGhost { background: #fff; color: var(--plum) !important; border: 1.5px solid var(--lilac); }
@@ -103,7 +105,9 @@
 .works { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
 .work { text-decoration: none; display: flex; flex-direction: column; gap: 14px; }
 .workImg { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; border-radius: 24px; display: block; background: #fff; transition: transform .2s; }
-.work:hover .workImg { transform: translateY(-3px); }
+@media (hover: hover) and (pointer: fine) {
+  .work:hover .workImg { transform: translateY(-3px); }
+}
 .workTitle { font-weight: 600; font-size: 17px; }
 .workSub { font-size: 14px; color: var(--muted); }
 

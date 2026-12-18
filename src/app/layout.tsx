@@ -3,8 +3,12 @@ import { Playfair_Display, DM_Sans } from "next/font/google";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import "./globals.css";
 
+// Playfair + DM Sans só são usadas no funil (/comecar), nos briefings e em componentes antigos de ui/.
+// A home e a área logada usam Fraunces + Poppins. Sem preload, o navegador só baixa estas
+// fontes nas páginas em que algum texto de fato as usa.
 const playfairDisplay = Playfair_Display({
   variable: "--font-display",
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
   style: ["normal", "italic"],
@@ -12,6 +16,7 @@ const playfairDisplay = Playfair_Display({
 
 const dmSans = DM_Sans({
   variable: "--font-body",
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],

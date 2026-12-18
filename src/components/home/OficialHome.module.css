@@ -542,8 +542,10 @@
 .row:hover .go {
   color: var(--carmim-claro);
 }
-.row:hover .gl {
-  transform: rotate(-8deg) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .gl {
+    transform: rotate(-8deg) scale(1.06);
+  }
 }
 
 /* Naipes ligados por uma linha tracejada */

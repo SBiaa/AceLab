@@ -60,7 +60,7 @@ export function SocialMediaPage() {
             <span className={`${s.tag} ${s.tagPink}`}>o que está incluso</span>
             <h2 className={`${s.serif} ${s.h2}`}>Sua presença, cuidada todo mês.</h2>
           </FadeUp>
-          <Stagger className={s.rows} stagger={0.08}>
+          <Stagger className={s.rows} stagger={0.05}>
             {INCLUIDO.map((it) => (
               <Item key={it.title} kind="left" className={s.rowItem}>
                 <div className={s.row}>
