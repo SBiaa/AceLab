@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import { CANAIS, ehCanal, ehRamo, FATURAMENTO, MIN_AMOSTRA, nomeRamo, POSICAO, RAMOS, TEMPO_MERCADO } from "@/lib/comunidade-tags";
 import type { FaixaFaturamento, TempoMercado, VotoPosicao } from "@/db/schema";
 import { getPerfil, getTopico, listComentarios, resultadoTopico, type FiltroResultado } from "@/server/dal-comunidade";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 import { apagarMeuComentario, comentarTopico, votarTopico } from "../actions";
 
 type Busca = { recorte?: string; ramo?: string; tempo?: string; faturamento?: string; canal?: string };
@@ -22,7 +22,7 @@ const STATUS = {
 const radio = { display: "flex", gap: 10, alignItems: "center", minHeight: 44 } as const;
 
 export default async function TopicoPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Busca> }) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const [{ id }, busca] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = getOrm();

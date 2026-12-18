@@ -6,13 +6,13 @@ import { PrintButton } from "@/components/area/PrintButton";
 import { Star } from "@/components/ui/Star";
 import { AcessoNegadoError } from "@/server/dal";
 import { getKit } from "@/server/dal-leads";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Cartaz A5/A4 imprimível (use "Imprimir / salvar em PDF"). O QR é gerado no servidor e inline em SVG. */
 export default async function KitResultado({ params }: { params: Promise<{ id: string }> }) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("kit_google");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   let kit;

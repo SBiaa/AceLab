@@ -633,3 +633,120 @@ export type ComunidadeComentario = typeof comunidadeComentarios.$inferSelect;
 export type TempoMercado = (typeof tempoMercadoEnum.enumValues)[number];
 export type FaixaFaturamento = (typeof faixaFaturamentoEnum.enumValues)[number];
 export type VotoPosicao = (typeof votoPosicaoEnum.enumValues)[number];
+
+// ───────────── Ferramentas por nível de acesso ─────────────
+
+/**
+ * Nível de acesso (calculado a partir do papel e da assinatura, não substitui o `papel`):
+ * membro = qualquer pessoa logada; assinante = membro com assinatura de plataforma ativa;
+ * cliente = papel "cliente" (empresa atendida pela agência). Admin acessa tudo.
+ */
+export const nivelAcessoEnum = pgEnum("nivel_acesso", ["membro", "assinante", "cliente"]);
+
+/** Quem acessa cada ferramenta. O catálogo (nome, link, padrão) fica em src/lib/ferramentas.ts; sem linha aqui, vale o padrão de lá. */
+export const ferramentasAcesso = pgTable("ferramentas_acesso", {
+  chave: text("chave").primaryKey(),
+  niveis: nivelAcessoEnum("niveis").array().notNull().default([]),
+  ativa: boolean("ativa").notNull().default(true),
+  atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Assinatura paga da plataforma por um membro (diferente da assinatura de agência da empresa). Por ora o admin ativa à mão. */
+export const assinaturasMembro = pgTable(
+  "assinaturas_membro",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    status: assinaturaStatusEnum("status").notNull().default("ativa"),
+    inicio: date("inicio", { mode: "string" }).notNull(),
+    /** null = sem data para acabar */
+    fim: date("fim", { mode: "string" }),
+    valorCentavos: integer("valor_centavos"),
+    observacao: text("observacao"),
+    // Preparado para cobrança automática numa fase futura.
+    provedor: text("provedor"),
+    provedorId: text("provedor_id"),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("assinaturas_membro_usuario_idx").on(t.usuarioId)]
+);
+
+export type NivelAcesso = (typeof nivelAcessoEnum.enumValues)[number];
+export type FerramentaAcesso = typeof ferramentasAcesso.$inferSelect;
+export type AssinaturaMembro = typeof assinaturasMembro.$inferSelect;
+
+// ───────────── Ferramenta: Insights (a própria pessoa registra os posts) ─────────────
+
+export const redeSocialEnum = pgEnum("rede_social", [
+  "instagram",
+  "tiktok",
+  "facebook",
+  "youtube",
+  "linkedin",
+  "threads",
+  "pinterest",
+  "x",
+]);
+
+/** Uma conta de rede social que a pessoa acompanha. */
+export const insightsPerfis = pgTable(
+  "insights_perfis",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    rede: redeSocialEnum("rede").notNull(),
+    arroba: text("arroba").notNull(),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("insights_perfis_usuario_idx").on(t.usuarioId)]
+);
+
+/** Um post e seus números. Um registro por post; editar atualiza. `publicadoEm` guarda data e hora (análise de dia/horário). */
+export const insightsPosts = pgTable(
+  "insights_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    perfilId: uuid("perfil_id")
+      .notNull()
+      .references(() => insightsPerfis.id, { onDelete: "cascade" }),
+    usuarioId: uuid("usuario_id")
+      .notNull()
+      .references(() => usuarios.id, { onDelete: "cascade" }),
+    publicadoEm: timestamp("publicado_em", { withTimezone: true }).notNull(),
+    formato: postTipoEnum("formato").notNull().default("feed"),
+    tema: text("tema"),
+    link: text("link"),
+    alcance: integer("alcance").notNull().default(0),
+    visualizacoes: integer("visualizacoes").notNull().default(0),
+    curtidas: integer("curtidas").notNull().default(0),
+    comentarios: integer("comentarios").notNull().default(0),
+    salvamentos: integer("salvamentos").notNull().default(0),
+    compartilhamentos: integer("compartilhamentos").notNull().default(0),
+    seguidoresGanhos: integer("seguidores_ganhos").notNull().default(0),
+    criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+    atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("insights_posts_usuario_idx").on(t.usuarioId, t.publicadoEm), index("insights_posts_perfil_idx").on(t.perfilId, t.publicadoEm)]
+);
+
+/** Nº de seguidores numa data (um por perfil por dia), para a curva de crescimento. */
+export const insightsSeguidores = pgTable(
+  "insights_seguidores",
+  {
+    perfilId: uuid("perfil_id")
+      .notNull()
+      .references(() => insightsPerfis.id, { onDelete: "cascade" }),
+    data: date("data", { mode: "string" }).notNull(),
+    seguidores: integer("seguidores").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.perfilId, t.data] })]
+);
+
+export type RedeSocial = (typeof redeSocialEnum.enumValues)[number];
+export type InsightsPerfil = typeof insightsPerfis.$inferSelect;
+export type InsightsPost = typeof insightsPosts.$inferSelect;
+export type InsightsSeguidor = typeof insightsSeguidores.$inferSelect;

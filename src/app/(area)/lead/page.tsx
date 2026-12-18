@@ -4,6 +4,9 @@ import { getOrm } from "@/db";
 import { Card, EmptyState } from "@/components/area/ui";
 import { formatDate } from "@/lib/format";
 import { whatsappAceLink } from "@/lib/plano-itens";
+import { Icon } from "@/components/area/icons";
+import { quemPode } from "@/lib/ferramentas";
+import { listFerramentasDoUsuario } from "@/server/acesso";
 import { listKits, listRaioX } from "@/server/dal-leads";
 import { requireUser } from "@/server/session";
 
@@ -11,35 +14,45 @@ export default async function LeadInicio() {
   const actor = await requireUser();
   const s = await auth();
   const db = getOrm();
-  const [raios, kits] = await Promise.all([listRaioX(db, actor), listKits(db, actor)]);
+  const [raios, kits, ferramentas] = await Promise.all([listRaioX(db, actor), listKits(db, actor), listFerramentasDoUsuario(db, actor)]);
+  const vitrine = ferramentas.filter((f) => !f.dentroDe && f.regra.ativa);
   const primeiroNome = s?.user?.name?.split(" ")[0];
 
   return (
     <>
       <div className="a-stack">
         <h1>Olá{primeiroNome ? `, ${primeiroNome}` : ""} ✦</h1>
-        <p className="a-muted">Suas ferramentas grátis para o seu negócio ser mais encontrado.</p>
+        <p className="a-muted">Suas ferramentas para o seu negócio ser mais encontrado e vender mais.</p>
       </div>
 
       <div className="a-grid c2">
-        <Card>
-          <div className="a-stack">
-            <h2>Raio-X do seu negócio</h2>
-            <p className="a-muted">Sua nota de presença digital, de 0 a 10, com as 3 prioridades.</p>
-            <Link className="a-btn" href="/raio-x">
-              {raios.length ? "Fazer de novo" : "Fazer meu Raio-X"}
-            </Link>
-          </div>
-        </Card>
-        <Card>
-          <div className="a-stack">
-            <h2>Kit de avaliações no Google</h2>
-            <p className="a-muted">Um QR code e um cartaz para imprimir e pedir avaliações aos seus clientes.</p>
-            <Link className="a-btn" href="/lead/kit">
-              Gerar meu kit
-            </Link>
-          </div>
-        </Card>
+        {vitrine.map((f) => (
+          <Card key={f.chave} soft={!f.liberada}>
+            <div className="a-stack">
+              <div className="a-row" style={{ justifyContent: "flex-start", gap: 10 }}>
+                <Icon name={f.liberada ? f.icone : "cadeado"} />
+                <h2 style={{ margin: 0 }}>{f.nome}</h2>
+              </div>
+              <p className="a-muted">{f.descricao}</p>
+              {f.liberada ? (
+                <div>
+                  <Link className="a-btn" href={f.href}>
+                    {f.chave === "raio_x" ? (raios.length ? "Fazer de novo" : "Fazer meu Raio-X") : "Abrir"}
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <p className="a-hint">{quemPode(f.regra)}</p>
+                  <div>
+                    <Link className="a-btn ghost" href={`/ferramentas/bloqueada?f=${f.chave}`}>
+                      Quero liberar
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
+          </Card>
+        ))}
       </div>
 
       <Card>

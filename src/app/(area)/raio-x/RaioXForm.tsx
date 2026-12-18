@@ -89,9 +89,11 @@ export function RaioXForm({ logado }: { logado: boolean }) {
               Li e aceito a <a href="/privacidade" target="_blank">política de privacidade</a>.
             </span>
           </label>
-          <TurnstileWidget />
         </fieldset>
       )}
+
+      {/* fora do bloco acima: o servidor exige a verificação também de quem está logado */}
+      <TurnstileWidget />
 
       {state.erro && (
         <p className="a-msg err" role="alert">

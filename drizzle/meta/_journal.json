@@ -64,6 +64,13 @@
       "when": 1796908615888,
       "tag": "0008_comunidade",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797010726885,
+      "tag": "0009_ferramentas_insights",
+      "breakpoints": true
     }
   ]
 }

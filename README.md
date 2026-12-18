@@ -88,6 +88,22 @@ Só e-mails cadastrados recebem link. Quem não existe recebe a mesma tela de �
 - **Anti-robô e abuso:** Cloudflare Turnstile + campo-isca + limite por IP e por e-mail (guardamos só hashes, tabela `limites_uso`). **Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` (widget grátis em dash.cloudflare.com → Turnstile) antes de publicar:** em produção, sem a chave secreta, o cadastro público fica bloqueado de propósito. Em dev, sem chave, passa direto.
 - **LGPD:** o aceite grava a data e a versão do texto (`leads.consentimento_*`); a página `/privacidade` descreve esses dados.
 
+## Ferramentas por nível de acesso
+
+- **Níveis** (calculados, não trocam o papel): *membros* (qualquer pessoa logada), *assinantes* (membro com assinatura da plataforma ativa) e *clientes* (empresas da agência). Admin acessa tudo.
+- **Admin → Ferramentas:** para cada ferramenta, marque quem pode usar e ligue/desligue. Vale na hora, sem deploy (tabela `ferramentas_acesso`; sem linha salva, vale o padrão do código).
+- **Admin → Membros:** lista dos membros e das assinaturas pagas da plataforma (`assinaturas_membro`). Por enquanto a cobrança é combinada por fora e o admin ativa/encerra (campos `provedor`/`provedor_id` prontos para um gateway).
+- **Criar uma ferramenta nova:** (1) adicione a entrada em `src/lib/ferramentas.ts` (chave, nome, link, ícone, níveis padrão); (2) chame `requireFerramenta("<chave>")` no topo de **toda** página e Server Action dela (`src/server/session.ts`). Quem não tem acesso cai em `/ferramentas/bloqueada`, que explica quem pode usar e leva ao WhatsApp. Recursos que podem ser cobrados à parte viram chaves próprias (ex.: `insights_relatorio`).
+- Páginas públicas (Raio-X) só respeitam o liga/desliga.
+- **Vitrine:** `/ferramentas` (e o início do membro) mostra as liberadas e as bloqueadas com cadeado, como convite para assinar. Na área do cliente, o item “Comunidade” do menu virou “Ferramentas” (a comunidade está lá dentro).
+
+### Insights das redes (`/ferramentas/insights`)
+
+- A própria pessoa cadastra as redes que acompanha (Instagram, TikTok, Facebook, YouTube, LinkedIn, Threads, Pinterest, X) e registra cada post: dia e hora, formato, tema e os números copiados dos insights do app.
+- O painel mostra, por período (30/90 dias/ano) e por rede: alcance, engajamento (interações ÷ alcance), novos seguidores, gráfico por mês, melhores posts, comparação por formato, dia da semana e horário, e frases em linguagem simples (só afirma um padrão com pelo menos 2 posts de cada lado). Cálculos em `src/lib/insights.ts` (com testes).
+- **Relatório** para imprimir/salvar em PDF, controlado à parte pela chave `insights_relatorio`.
+- Cada pessoa só vê o que é dela, inclusive o admin (`src/server/dal-insights.ts`, teste de isolamento em `dal-insights.test.ts`).
+
 ## Instagram automático: núcleo da Fase 6
 
 - **Admin → Conexões:** por empresa, informe o **ID da conta do Instagram** e um **token de acesso** (por ora gerado por você no Meta for Developers / Business Manager, com as permissões `instagram_basic`, `instagram_manage_insights` e `pages_read_engagement`). O sistema testa o token na Meta antes de guardar; o token fica **cifrado** (AES-256-GCM) e nunca volta para a tela.

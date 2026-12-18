@@ -26,6 +26,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/aprovacoes", label: avisos.total > 0 ? `Aprovações (${avisos.total})` : "Aprovações" },
         { href: "/admin/pedidos", label: pedidosAbertos > 0 ? `Pedidos (${pedidosAbertos})` : "Pedidos" },
         { href: "/admin/leads", label: leadsNovos > 0 ? `Leads (${leadsNovos})` : "Leads" },
+        { href: "/admin/membros", label: "Membros" },
+        { href: "/admin/ferramentas", label: "Ferramentas" },
         { href: "/admin/comunidade", label: comunidadePendentes > 0 ? `Comunidade (${comunidadePendentes})` : "Comunidade" },
         { href: "/admin/empresas", label: "Empresas" },
         { href: "/admin/planos", label: "Planos" },

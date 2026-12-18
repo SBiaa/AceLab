@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { getOrm } from "@/db";
+import { podeUsar } from "@/server/acesso";
 import { AcessoNegadoError } from "@/server/dal";
 import { getKit } from "@/server/dal-leads";
 import { getActor } from "@/server/session";
@@ -10,6 +11,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const actor = await getActor();
   if (!actor) return new Response("Não autorizado", { status: 401 });
+  if (!(await podeUsar(getOrm(), actor, "kit_google"))) return new Response("Ferramenta indisponível", { status: 403 });
   const { id } = await params;
   if (!UUID.test(id)) return new Response("Não encontrado", { status: 404 });
   try {

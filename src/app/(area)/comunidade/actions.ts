@@ -18,7 +18,7 @@ import {
   salvarPerfil,
   votar,
 } from "@/server/dal-comunidade";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 
 const uuid = z.string().uuid();
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -49,7 +49,7 @@ const perfilSchema = z.object({
 });
 
 export async function salvarMeuPerfil(fd: FormData) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   if (fd.get("consentimento") !== "sim") {
     voltar("/comunidade/perfil", "erro", "Para participar, confirme que entendeu como as tags são usadas.");
   }
@@ -79,7 +79,7 @@ const topicoSchema = z.object({
 });
 
 export async function publicarTopico(fd: FormData) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const r = topicoSchema.safeParse({
     tipo: str(fd, "tipo"),
     titulo: str(fd, "titulo"),
@@ -112,7 +112,7 @@ export async function publicarTopico(fd: FormData) {
 // ───────── votos e comentários ─────────
 
 export async function votarTopico(fd: FormData) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const topico = uuid.safeParse(str(fd, "topico"));
   if (!topico.success) voltar("/comunidade", "erro", "Tópico inválido.");
   const caminho = `/comunidade/${topico.data}`;
@@ -130,7 +130,7 @@ export async function votarTopico(fd: FormData) {
 }
 
 export async function comentarTopico(fd: FormData) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const topico = uuid.safeParse(str(fd, "topico"));
   if (!topico.success) voltar("/comunidade", "erro", "Tópico inválido.");
   const caminho = `/comunidade/${topico.data}`;
@@ -151,7 +151,7 @@ export async function comentarTopico(fd: FormData) {
 }
 
 export async function apagarMeuComentario(fd: FormData) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const topico = uuid.safeParse(str(fd, "topico"));
   const comentario = uuid.safeParse(str(fd, "comentario"));
   if (!topico.success || !comentario.success) voltar("/comunidade", "erro", "Comentário inválido.");

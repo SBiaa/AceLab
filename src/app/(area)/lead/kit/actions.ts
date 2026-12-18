@@ -5,12 +5,12 @@ import { getOrm } from "@/db";
 import { validarLinkGoogle } from "@/lib/google-link";
 import { chaveDeLimite, consumirCota } from "@/lib/limites";
 import { criarKit } from "@/server/dal-leads";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 
 export type KitState = { erro?: string };
 
 export async function gerarKit(_prev: KitState, fd: FormData): Promise<KitState> {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("kit_google");
   const nome = String(fd.get("nomeNegocio") ?? "").trim();
   if (nome.length < 2) return { erro: "Qual é o nome do seu negócio?" };
   const link = validarLinkGoogle(String(fd.get("googleUrl") ?? ""));

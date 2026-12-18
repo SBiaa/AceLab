@@ -1,12 +1,12 @@
 import { AreaShell } from "@/components/area/AreaShell";
 import { auth } from "@/auth";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 
 const MINHA_AREA = { admin: "/admin", cliente: "/cliente", lead: "/lead" } as const;
 
 /** Comunidade: aberta a qualquer usuário logado (lead, cliente ou admin). */
 export default async function ComunidadeLayout({ children }: { children: React.ReactNode }) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const s = await auth();
   return (
     <AreaShell

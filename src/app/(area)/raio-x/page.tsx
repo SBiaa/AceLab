@@ -1,4 +1,7 @@
+import { notFound } from "next/navigation";
 import { auth } from "@/auth";
+import { getOrm } from "@/db";
+import { ferramentaPublicaAtiva } from "@/server/acesso";
 import { Star } from "@/components/ui/Star";
 import { RaioXForm } from "./RaioXForm";
 
@@ -9,6 +12,7 @@ export const metadata = {
 };
 
 export default async function RaioXPage() {
+  if (!(await ferramentaPublicaAtiva(getOrm(), "raio_x"))) notFound();
   const sessao = await auth();
   return (
     <main className="a-main" style={{ maxWidth: 720 }}>

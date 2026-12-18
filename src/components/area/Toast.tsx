@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /** Igual à duração de a-toast-out em area.css. */
 const SAIDA_MS = 180;
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /**
  * Aviso de sucesso/erro depois de uma ação. Lê ?ok= / ?erro= uma vez e limpa a URL,
