@@ -5,7 +5,7 @@ import { Card, EmptyState, PageHeader } from "@/components/area/ui";
 import { formatDate } from "@/lib/format";
 import { ehRamo, nomeRamo, RAMOS } from "@/lib/comunidade-tags";
 import { getPerfil, listTopicos, POR_PAGINA } from "@/server/dal-comunidade";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 
 type Busca = { ramo?: string; tipo?: string; pagina?: string };
 
@@ -18,7 +18,7 @@ function href(atual: Busca, muda: Partial<Busca>) {
 }
 
 export default async function ComunidadePage({ searchParams }: { searchParams: Promise<Busca> }) {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const busca = await searchParams;
   const db = getOrm();
   const perfil = await getPerfil(db, actor);

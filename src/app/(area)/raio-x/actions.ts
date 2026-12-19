@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { getOrm } from "@/db";
 import { avisarAdmin } from "@/lib/notify";
 import { PERGUNTAS, type Respostas } from "@/lib/raio-x";
+import { ferramentaPublicaAtiva } from "@/server/acesso";
 import { garantirUsuario, registrarLead, salvarRaioX } from "@/server/dal-leads";
 import { enviarLinkDeAcesso, lerContato, protegerAcaoPublica } from "@/server/lead-flow";
 
@@ -17,6 +18,7 @@ const txt = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").tr
  * e o resultado só abre depois de clicar no link do e-mail (confirma que o e-mail é real).
  */
 export async function enviarRaioX(_prev: RaioXState, fd: FormData): Promise<RaioXState> {
+  if (!(await ferramentaPublicaAtiva(getOrm(), "raio_x"))) return { erro: "O Raio-X está fora do ar no momento. Tente mais tarde." };
   const nomeNegocio = txt(fd, "nomeNegocio", 160);
   if (!nomeNegocio || nomeNegocio.length < 2) return { erro: "Qual é o nome do seu negócio?" };
 

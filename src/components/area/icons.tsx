@@ -17,6 +17,9 @@ const PATHS = {
   whatsapp: "M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20Z",
   comunidade: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M21 20a5 5 0 0 0-4.5-5",
   mais: "M12 5v14M5 12h14",
+  cadeado: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  ferramentas: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7",
+  insights: "M3 17l5-5 4 4 8-8M15 8h5v5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

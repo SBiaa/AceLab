@@ -9,9 +9,10 @@ Todos os dados abaixo são **fictícios** e vivem só no banco de desenvolviment
 |---|---|---|
 | Você (admin) | `admin.teste@exemplo.local` | `/admin` |
 | Dona da Padaria Exemplo (cliente) | `cliente.teste@exemplo.local` | `/cliente` |
+| Membro grátis (lead) | `membro.teste@exemplo.local` | `/lead`, `/ferramentas` |
 | Visitante novo (lead) | qualquer e-mail novo, ex. `maria.nova@exemplo.local` | `/raio-x`, `/lead` |
 
-**Como entrar:** `/entrar` → e-mail + senha. Para os dois personagens acima a senha de teste é `Teste-Ace-2026` (essas contas só existem no banco de desenvolvimento). Para um e-mail novo (lead), a senha é criada pelo link que sai no **terminal do servidor** (sem chave de e-mail, em dev). Também dá para testar **Esqueci minha senha** em `/entrar/esqueci`: o link de criar senha aparece no terminal, vale 24 h e só funciona uma vez.
+**Como entrar:** `/entrar` → e-mail + senha. Para os três personagens acima a senha de teste é `Teste-Ace-2026` (essas contas só existem no banco de desenvolvimento). Para um e-mail novo (lead), a senha é criada pelo link que sai no **terminal do servidor** (sem chave de e-mail, em dev). Também dá para testar **Esqueci minha senha** em `/entrar/esqueci`: o link de criar senha aparece no terminal, vale 24 h e só funciona uma vez.
 
 **Empresa fictícia:** Padaria Exemplo (teste). Plano *Em Alta*, R$ 700,00 (condição especial `[DEFINIR]`), 5 posts publicados (um deles "automático"), uma campanha ativa, metas, pedidos, arquivos e entregas de exemplo.
 
@@ -63,7 +64,18 @@ A Padaria já está com uma conexão **fictícia** (`@padaria_exemplo`, token fa
 5. **Admin → Leads:** Maria aparece com nota, kit gerado e WhatsApp direto. Mude *novo → contatado* e use **Virar cliente** (escolha a Padaria): o mesmo login passa a ver `/cliente`.
 6. `/privacidade`: texto de LGPD (ainda com `[DEFINIR]` no contato/CNPJ).
 
-## 5. Checagens finais
+## 5. Ferramentas por nível e Insights
+
+1. Entre como `membro.teste@exemplo.local`. Em `/lead` aparecem as ferramentas; abra **Insights das redes**.
+2. **Minhas redes:** adicione `@loja.teste` no Instagram com `1.230` seguidores.
+3. **Registrar post:** cadastre 4 posts (2 Reels à noite numa terça, 2 carrosséis de manhã numa quinta) com alcance, curtidas, salvamentos etc. Use “Registrar e adicionar outro”.
+4. **Painel:** confira números, as frases (“Seus reels alcançaram … mais pessoas que seus carrosséis”, melhor dia e horário), o gráfico por mês, as tabelas e “Editar” em um post. Troque o período (30/90 dias/ano) e a rede.
+5. Como admin, **Admin → Ferramentas**: em “Insights · relatório para imprimir”, desmarque *Membros*, marque *Assinantes* e salve.
+6. Como membro, abra **Relatório**: deve cair na tela “exclusiva para assinantes”, com botão de WhatsApp.
+7. Como admin, **Admin → Membros**: “Ativar assinatura” para o membro de teste (ex.: R$ 29,90). Como membro, o relatório abre e imprime. “Encerrar assinatura” bloqueia de novo.
+8. Desligue **Comunidade** em Admin → Ferramentas: para membro e cliente ela some da vitrine e `/comunidade` cai no bloqueio; o admin continua vendo. Ligue de volta no fim.
+
+## 6. Checagens finais
 
 - **Celular (390px):** menu, formulários e botões grandes o bastante para o dedo.
 - **Linguagem:** nenhuma tela do cliente com “engajamento”, “KPI”, “CTR”, “impressões” sem tradução.

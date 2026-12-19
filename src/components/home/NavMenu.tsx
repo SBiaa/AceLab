@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import s from "./OficialHome.module.css";
 
-/** Botão de menu e painel com os links, só no celular (até 720px). */
+/** Botão de menu e painel com os links, quando a barra não cabe numa linha (até 1180px). */
 export function NavMenu({ links }: { links: { label: string; href: string }[] }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();

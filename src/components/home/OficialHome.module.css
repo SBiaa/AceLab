@@ -176,12 +176,13 @@
 .navLinks a:not(.btn):hover {
   color: var(--roxo-noite);
 }
-/* Menu do celular: botão + painel que abre embaixo da barra */
+/* Menu compacto: botão + painel que abre embaixo da barra. Os 6 links + logo + botão
+   precisam de ~1120px numa linha só; abaixo disso a barra quebrava em 3 linhas. */
 .menuBtn,
 .menuPanel {
   display: none;
 }
-@media (max-width: 720px) {
+@media (max-width: 1180px) {
   .nav {
     flex-wrap: nowrap;
     padding-left: 20px;
@@ -268,6 +269,12 @@
     from {
       opacity: 0;
       transform: scale(0.97) translateY(-6px);
+    }
+  }
+  @media (min-width: 721px) {
+    .menuPanel:not([hidden]) {
+      left: auto;
+      width: 320px;
     }
   }
   .menuPanel ul {

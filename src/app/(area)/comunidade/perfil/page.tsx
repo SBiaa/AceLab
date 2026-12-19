@@ -4,13 +4,13 @@ import { Toast } from "@/components/area/Toast";
 import { Card, PageHeader } from "@/components/area/ui";
 import { CANAIS, FATURAMENTO, RAMOS, TEMPO_MERCADO, UFS } from "@/lib/comunidade-tags";
 import { getPerfil } from "@/server/dal-comunidade";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 import { salvarMeuPerfil } from "../actions";
 
 const opcao = { display: "flex", gap: 8, alignItems: "center", minHeight: 40, fontWeight: 400 } as const;
 
 export default async function PerfilPage() {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const p = await getPerfil(getOrm(), actor);
 
   return (

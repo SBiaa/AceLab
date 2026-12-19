@@ -1,4 +1,8 @@
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
+import { getOrm } from "@/db";
+import { ferramentaPublicaAtiva } from "@/server/acesso";
 import { Star } from "@/components/ui/Star";
 import { RaioXForm } from "./RaioXForm";
 
@@ -9,6 +13,8 @@ export const metadata = {
 };
 
 export default async function RaioXPage() {
+  await connection(); // o liga/desliga vem do banco: consulta por visita, nunca no build
+  if (!(await ferramentaPublicaAtiva(getOrm(), "raio_x"))) notFound();
   const sessao = await auth();
   return (
     <main className="a-main" style={{ maxWidth: 720 }}>

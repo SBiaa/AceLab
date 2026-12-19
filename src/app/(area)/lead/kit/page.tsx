@@ -1,7 +1,9 @@
 import { Card } from "@/components/area/ui";
+import { requireFerramenta } from "@/server/session";
 import { KitForm } from "./KitForm";
 
-export default function KitPage() {
+export default async function KitPage() {
+  await requireFerramenta("kit_google");
   return (
     <>
       <div className="a-stack">

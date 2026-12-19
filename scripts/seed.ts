@@ -125,6 +125,11 @@ async function main() {
     .limit(1);
   if (!vinculo) await db.insert(empresaUsuarios).values({ empresaId: emp.id, usuarioId: u.id });
 
+  // Membro grátis (papel "lead") para testar Ferramentas/Insights e os bloqueios por nível.
+  const emailMembro = "membro.teste@exemplo.local";
+  const [membro] = await db.select({ id: usuarios.id }).from(usuarios).where(eq(usuarios.email, emailMembro)).limit(1);
+  if (!membro) await db.insert(usuarios).values({ email: emailMembro, name: "Membro Teste", papel: "lead" });
+
   // Fase 2: posts publicados (este mês e o anterior), métricas e uma campanha de exemplo
   const [jaTemPost] = await db.select({ id: posts.id }).from(posts).where(eq(posts.empresaId, emp.id)).limit(1);
   if (!jaTemPost) {

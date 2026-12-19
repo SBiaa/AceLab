@@ -6,7 +6,7 @@ import { Card, EmptyState, PageHeader, StatusPill } from "@/components/area/ui";
 import { formatDate } from "@/lib/format";
 import { RAMOS } from "@/lib/comunidade-tags";
 import { getPerfil, listMeusTopicos } from "@/server/dal-comunidade";
-import { requireUser } from "@/server/session";
+import { requireFerramenta } from "@/server/session";
 import { publicarTopico } from "../actions";
 
 const STATUS = {
@@ -19,7 +19,7 @@ const STATUS = {
 const radio = { display: "flex", gap: 8, alignItems: "center", minHeight: 44 } as const;
 
 export default async function NovoTopicoPage() {
-  const actor = await requireUser();
+  const actor = await requireFerramenta("comunidade");
   const db = getOrm();
   const [perfil, meus] = await Promise.all([getPerfil(db, actor), listMeusTopicos(db, actor)]);
   const admin = actor.papel === "admin";

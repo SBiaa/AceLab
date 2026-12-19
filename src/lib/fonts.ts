@@ -17,3 +17,17 @@ export const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500"],
 });
+
+/** Fontes da home "Vitrine": Poppins em quatro pesos e Fraunces itálica para as palavras de destaque. */
+export const vitrineSerif = Fraunces({
+  variable: "--vt-serif",
+  subsets: ["latin"],
+  weight: "500",
+  style: ["italic"],
+});
+
+export const vitrineSans = Poppins({
+  variable: "--vt-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
